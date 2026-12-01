@@ -5,14 +5,11 @@ import css from "./video-card.module.scss";
 import { BasicCard } from "@/components/common/card";
 import { ArchiveVideo, Playlist } from "@/types";
 import { editionLabel } from "@/utils/editions";
-import { youtubeThumbnailWebp as thumbnail } from "@/utils/video";
+import { youtubeCardThumbnail } from "@/utils/video";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 
 dayjs.extend(utc);
-
-// The card shows YouTube's 16:9 "hq720"; the 4:3 "hqdefault" (letterbox bars
-// that peek out as a grey strip) is the fallback for the rare video without one.
 
 interface Props {
   video: ArchiveVideo;
@@ -60,14 +57,9 @@ export const VideoCard = (props: Props) => {
           <img
             src={
               props.video.sources_youtubeId
-                ? thumbnail(props.video.sources_youtubeId, "hq720")
+                ? youtubeCardThumbnail(props.video.sources_youtubeId)
                 : "/images/video-soon.png"
             }
-            onError={(e) => {
-              const id = props.video.sources_youtubeId;
-              const fallback = id && thumbnail(id, "hqdefault");
-              if (fallback && e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
-            }}
             alt={`${props.video.title} preview`}
             loading="lazy"
             decoding="async"

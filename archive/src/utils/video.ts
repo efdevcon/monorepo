@@ -18,8 +18,13 @@ interface VideoLike {
 export const youtubeThumbnail = (youtubeId: string, size: "hq720" | "hqdefault" = "hq720") =>
   `https://img.youtube.com/vi/${youtubeId}/${size}.jpg`;
 
-export const youtubeThumbnailWebp = (youtubeId: string, size: "hq720" | "hqdefault" = "hq720") =>
-  `https://i.ytimg.com/vi_webp/${youtubeId}/${size}.webp`;
+/**
+ * The card thumbnail: "hqdefault", which exists for every video (unlike
+ * "hq720"). Its letterbox bars are exactly what the card's object-fit: cover
+ * crops off a 16:9 box.
+ */
+export const youtubeCardThumbnail = (youtubeId: string) =>
+  `https://i.ytimg.com/vi_webp/${youtubeId}/hqdefault.webp`;
 
 /** Editions whose sessions have a share card on devcon.org (its schedule social image). */
 const DEVCON_ORG_CARD_EVENTS = ["devcon-7", "devcon8"];
