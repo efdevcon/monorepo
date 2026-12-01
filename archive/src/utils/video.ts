@@ -18,6 +18,9 @@ interface VideoLike {
 export const youtubeThumbnail = (youtubeId: string, size: "hq720" | "hqdefault" = "hq720") =>
   `https://img.youtube.com/vi/${youtubeId}/${size}.jpg`;
 
+export const youtubeThumbnailWebp = (youtubeId: string, size: "hq720" | "hqdefault" = "hq720") =>
+  `https://i.ytimg.com/vi_webp/${youtubeId}/${size}.webp`;
+
 /** Editions whose sessions have a share card on devcon.org (its schedule social image). */
 const DEVCON_ORG_CARD_EVENTS = ["devcon-7", "devcon8"];
 

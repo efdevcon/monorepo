@@ -5,7 +5,7 @@ import css from "./video-card.module.scss";
 import { BasicCard } from "@/components/common/card";
 import { ArchiveVideo, Playlist } from "@/types";
 import { editionLabel } from "@/utils/editions";
-import { youtubeThumbnail as thumbnail } from "@/utils/video";
+import { youtubeThumbnailWebp as thumbnail } from "@/utils/video";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 
@@ -69,6 +69,8 @@ export const VideoCard = (props: Props) => {
               if (fallback && e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
             }}
             alt={`${props.video.title} preview`}
+            loading="lazy"
+            decoding="async"
           />
 
           <div className={`${css["labels"]}`}>
