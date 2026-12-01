@@ -1,3 +1,4 @@
+import type { ArchiveVideo } from "@/types";
 import { editionLabel } from "@/utils/editions";
 
 interface VideoLike {
@@ -76,3 +77,21 @@ export function videoDescription(video: VideoLike): string {
   if (!body) return clip(`Watch “${video.title}”${names ? ` by ${names}` : ""}, recorded at ${edition}.`, DESCRIPTION_LENGTH);
   return clip(`${names ? `${names} at ` : ""}${edition}: ${body}`, DESCRIPTION_LENGTH);
 }
+
+const CARD_DESCRIPTION_LENGTH = 240;
+
+/**
+ * Only what a VideoCard shows. Server components pass videos to client
+ * components, and everything passed is serialized into the page's HTML.
+ */
+export const cardVideo = ({ id, eventId, title, type, duration, sources_youtubeId, description, speakers }: ArchiveVideo) =>
+  ({
+    id,
+    eventId,
+    title,
+    type,
+    duration,
+    sources_youtubeId,
+    description: clip(description ?? "", CARD_DESCRIPTION_LENGTH),
+    speakers: speakers?.map(({ name }) => ({ name })),
+  }) as ArchiveVideo;
