@@ -1,0 +1,16 @@
+import { dirname } from "path";
+import { fileURLToPath } from "url";
+import { createRequire } from "module";
+import { FlatCompat } from "@eslint/eslintrc";
+
+const require = createRequire(import.meta.url);
+
+const compat = new FlatCompat({
+  baseDirectory: dirname(fileURLToPath(import.meta.url)),
+  resolvePluginsRelativeTo: dirname(require.resolve("eslint-config-next/package.json")),
+});
+
+export default [
+  ...compat.extends("next/core-web-vitals"),
+  { ignores: [".next/", "public/ipfs-sw.js"] },
+];
