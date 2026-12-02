@@ -17,6 +17,7 @@ import { useArchiveSearch } from "@/hooks/useArchiveSearch";
 import { Pagination } from "@/components/common/pagination";
 import { useQueryStringer } from "@/hooks/useQueryStringer";
 import { Loader } from "@/components/common/loader";
+import { useSearchParams } from "next/navigation";
 
 type WatchProps = {};
 
@@ -26,6 +27,7 @@ export const Watch = (props: WatchProps) => {
   const [from, setFrom] = useState(0);
   const defaultPageSize = 12;
   const filterState = useVideoFilter();
+  const searchParams = useSearchParams();
   const sortState = useSort(
     [],
     [
@@ -46,7 +48,8 @@ export const Watch = (props: WatchProps) => {
       },
     ],
     false,
-    "desc"
+    "desc",
+    { key: searchParams.get("sort"), direction: searchParams.get("order") }
   );
 
   const sortKey = sortState.fields[sortState.sortBy].key;
