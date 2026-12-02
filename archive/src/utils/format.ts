@@ -14,14 +14,6 @@ export const chunkArray = (array: Array<any>, n: number): Array<Array<any>> => {
   return results;
 };
 
-export function GetExcerpt(text: string, length: number = 250) {
-  if (text.length > length) {
-    return text.substring(0, length) + "...";
-  }
-
-  return text;
-}
-
 export function TruncateMiddle(text: string, length: number = 5) {
   if (text.length > length * 2 + 1) {
     return `${text.substring(0, length)}...${text.substring(

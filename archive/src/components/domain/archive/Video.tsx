@@ -67,7 +67,7 @@ const Suggested = ({ video, relatedVideos, playlists, activePlaylist, linkFor }:
         tabsRef?.current?.setActiveTab("Playlist");
       }
     }
-  }, []);
+  }, [playlists]);
 
   if (!playlist && relatedVideos?.length === 0) return null;
 

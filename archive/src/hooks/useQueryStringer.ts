@@ -6,7 +6,6 @@ export const useQueryStringer = (
   replaceState?: boolean,
   preserveUnmanagedKeys?: boolean
 ): string => {
-  const isBrowser = typeof window !== "undefined";
   const pathname = usePathname();
   const searchParams = useSearchParams();
   let formattedObject = {} as any;
@@ -55,13 +54,12 @@ export const useQueryStringer = (
 
   if (result === "?") result = "";
 
-  // Move the URL update to a useEffect
+  // Effects only run in the browser, so window is always there.
   React.useEffect(() => {
-    if (replaceState && isBrowser && result !== searchParams.toString()) {
-      const url = `${pathname}${result}`;
-      window.history.replaceState(null, "", url);
+    if (replaceState && result !== searchParams.toString()) {
+      window.history.replaceState(null, "", `${pathname}${result}`);
     }
-  }, [result, pathname, searchParams]);
+  }, [replaceState, result, pathname, searchParams]);
 
   return result;
 };

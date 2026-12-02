@@ -49,13 +49,15 @@ export const Watch = (props: WatchProps) => {
     "desc"
   );
 
+  const sortKey = sortState.fields[sortState.sortBy].key;
+
   const qs = useQueryStringer(
     {
       event: filterState.editionFilterState?.activeFilter,
       tags: filterState.tagsFilterState?.activeFilter,
       expertise: filterState.expertiseFilterState?.activeFilter,
       type: filterState.typeFilterState?.activeFilter,
-      sort: sortState.fields[sortState.sortBy].key,
+      sort: sortKey,
       order: sortState.sortDirection,
       q: filterState.searchFilterState?.activeFilter,
     },
@@ -76,7 +78,7 @@ export const Watch = (props: WatchProps) => {
     filterState.expertiseFilterState?.activeFilter,
     filterState.typeFilterState?.activeFilter,
     filterState.searchFilterState?.activeFilter,
-    sortState.fields[sortState.sortBy].key,
+    sortKey,
     sortState.sortDirection,
   ]);
 

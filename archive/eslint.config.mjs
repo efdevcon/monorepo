@@ -12,5 +12,6 @@ const compat = new FlatCompat({
 
 export default [
   ...compat.extends("next/core-web-vitals"),
+  { rules: { "@next/next/no-img-element": "off" } },
   { ignores: [".next/", "public/ipfs-sw.js"] },
 ];
