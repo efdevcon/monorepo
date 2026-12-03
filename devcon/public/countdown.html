@@ -3,342 +3,864 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Devcon India - Countdown</title>
+  <title>Devcon IX · Lisbon · Countdown</title>
+  <meta name="description" content="Countdown to Devcon IX: 12–14 October 2027 at CCL – Lisbon Congress Centre, Lisbon, Portugal.">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="/lisbon/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    :root {
+      --ph: 66 255 115; /* phosphor, as an rgb triplet; recoloured by `color` */
+      --fg: rgb(var(--ph));
+      --dim: rgb(var(--ph) / 0.55);
+      --faint: rgb(var(--ph) / 0.28);
+      --glow: 0 0 2px rgb(var(--ph) / 0.9), 0 0 10px rgb(var(--ph) / 0.45), 0 0 28px rgb(var(--ph) / 0.2);
+      --mono: 'VT323', ui-monospace, Menlo, Consolas, monospace;
+      --art: Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    html {
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 85% 80% at 50% 42%, #1c1f1c, #121412 45%, #0b0c0b 75%, #070807);
+      background-color: #0a0a0a;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
       min-height: max(200px, 100vh);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: white;
       overflow: hidden;
       position: relative;
+      color: var(--fg);
+      font-family: var(--mono);
+      text-shadow: var(--glow);
+      -webkit-font-smoothing: antialiased;
+      animation: flicker 6s infinite steps(1);
     }
 
-    /* Background image */
-    .background-image {
+    /* ---------- CRT dressing ---------- */
+
+    .crt::before, .crt::after {
+      content: '';
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 64.5% 50%;
-      z-index: 0;
+      inset: 0;
       pointer-events: none;
+      z-index: 50;
     }
-
-    /* Dark overlay for better text readability */
-    .background-overlay {
+    /* scanlines + aperture grille */
+    .crt::before {
+      background:
+        repeating-linear-gradient(to bottom, rgb(0 0 0 / 0) 0 2px, rgb(0 0 0 / 0.28) 2px 3px),
+        repeating-linear-gradient(to right, rgb(255 0 0 / 0.025) 0 1px, rgb(0 255 0 / 0.02) 1px 2px, rgb(0 0 255 / 0.025) 2px 3px);
+    }
+    /* tube vignette + the phosphor's light on the glass */
+    .crt::after {
+      background:
+        radial-gradient(ellipse 60% 55% at 50% 48%, rgb(var(--ph) / 0.07), transparent 70%),
+        radial-gradient(ellipse 120% 110% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.75) 100%);
+    }
+    /* the rolling bar */
+    .roll {
       position: fixed;
-      top: 0;
       left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.5);
-      z-index: 0;
+      right: 0;
+      height: 22vh;
+      top: -22vh;
       pointer-events: none;
+      z-index: 51;
+      background: linear-gradient(to bottom, transparent, rgb(var(--ph) / 0.035), transparent);
+      animation: roll 9s linear infinite;
+    }
+    @keyframes roll { to { transform: translateY(130vh); } }
+    @keyframes flicker {
+      0% { opacity: 1; }
+      47% { opacity: 0.97; }
+      48% { opacity: 1; }
+      83% { opacity: 0.985; }
+      84% { opacity: 1; }
     }
 
-    .container {
+    /* ---------- Layout ---------- */
+
+    .screen {
       position: relative;
       z-index: 1;
-      text-align: center;
-      padding: clamp(0.5rem, 2vh, 2rem);
       width: 100%;
-      max-width: 1200px;
+      max-width: 1400px;
+      padding: clamp(0.5rem, 3vh, 2.5rem) clamp(1rem, 4vw, 3rem);
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      min-height: 200px;
+      align-items: center;
+      gap: clamp(0.25rem, 2.2vh, 1.6rem);
+      text-align: center;
     }
 
-    .logo {
-      margin-bottom: clamp(0.5rem, 2vh, 1.5rem);
-      display: flex;
-      justify-content: center;
-      flex-shrink: 0;
+    .cmdline, .prompt, .log {
+      font-size: clamp(14px, 2.6vh, 24px);
+      line-height: 1.15;
+      align-self: stretch;
+      text-align: left;
     }
+    .cmdline { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user { color: var(--fg); }
 
-    .logo img {
-      width: clamp(250px, 50vw, 575px);
-      max-width: 100%;
-      height: auto;
-      max-height: clamp(100px, 35vh, 120px);
-      object-fit: contain;
+    .wordmark {
+      font-family: var(--art);
+      line-height: 1;
+      white-space: pre;
+      text-align: center;
+      font-size: 10px; /* fitted from JS */
+      letter-spacing: 0;
+      text-shadow: 0 0 3px rgb(var(--ph) / 0.8), 0 0 18px rgb(var(--ph) / 0.35);
+      user-select: none;
+      cursor: default;
     }
+    .wordmark .shadow { color: var(--dim); }
 
-    /* Larger logo on big viewports */
-    @media (min-width: 1200px) {
-      .logo img {
-        width: clamp(575px, 60vw, 800px);
-        max-height: clamp(120px, 40vh, 180px);
-      }
+    .facts {
+      font-size: clamp(16px, 3.6vh, 34px);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.1;
     }
-
-    @media (min-width: 1600px) {
-      .logo img {
-        width: clamp(700px, 65vw, 1000px);
-        max-height: clamp(150px, 45vh, 220px);
-      }
+    .facts span { white-space: nowrap; }
+    .facts .sep { color: var(--faint); margin: 0 0.1em; }
+    .facts .venue { color: var(--dim); }
+    @media (max-width: 720px) {
+      .facts .venue-sep { display: none; }
+      .facts .venue { display: block; font-size: 0.8em; margin-top: 0.2em; }
     }
 
     .countdown {
       display: flex;
       justify-content: center;
-      gap: clamp(0.5rem, 2vw, 2rem);
-      flex-wrap: wrap;
-      margin-bottom: 0;
-      flex-shrink: 0;
+      align-items: flex-start;
+      gap: 0;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      border: 1px dashed transparent;
+      padding: 0 0.4em;
+      transition: border-color 0.2s;
     }
+    .countdown:hover { border-color: var(--faint); }
+    .countdown:focus-visible { outline: 1px solid var(--fg); outline-offset: 4px; }
 
-    .countdown-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: clamp(50px, 12vw, 120px);
+    .unit { display: flex; flex-direction: column; align-items: center; min-width: 1.6ch; }
+    .value {
+      font-size: clamp(48px, min(15vw, 19vh), 190px);
+      line-height: 0.9;
+      font-variant-numeric: tabular-nums;
     }
-
-    .countdown-value {
-      font-size: clamp(2rem, 10vw, 4rem);
-      font-weight: 600;
-      line-height: 1;
-      color: white;
-      margin-bottom: clamp(0.125rem, 0.5vh, 0.5rem);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-    }
-
-    .countdown-label {
-      font-size: clamp(0.6rem, 2vw, 0.875rem);
-      color: rgba(255, 255, 255, 0.7);
+    .label {
+      font-size: clamp(12px, 2.4vh, 22px);
+      color: var(--dim);
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      font-weight: 500;
+      margin-top: 0.15em;
+      white-space: nowrap;
+    }
+    .colon {
+      font-size: clamp(48px, min(15vw, 19vh), 190px);
+      line-height: 0.9;
+      padding: 0 0.12em;
+      color: var(--dim);
+      animation: blink 1s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.15; } }
+    .value.tick { animation: tick 0.25s ease-out; }
+    @keyframes tick {
+      0% { opacity: 0.35; filter: blur(1px); }
+      100% { opacity: 1; filter: none; }
     }
 
-
-    /* Maximize elements at very small heights */
-    @media (max-height: 300px) {
-      .container {
-        padding: 0.5rem;
-      }
-
-      .logo {
-        margin-bottom: 0.5rem;
-      }
-
-      .logo img {
-        max-height: 110px;
-        width: auto;
-        max-width: 95%;
-      }
-
-      .countdown {
-        gap: 0.5rem;
-      }
-
-      .countdown-item {
-        min-width: 50px;
-        flex: 1 1 auto;
-      }
-
-      .countdown-value {
-        font-size: 2rem;
-        margin-bottom: 0.25rem;
-      }
-
-      .countdown-label {
-        font-size: 0.65rem;
-      }
+    .mode-hint {
+      font-size: clamp(12px, 2.1vh, 18px);
+      color: var(--faint);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      min-height: 1.1em;
     }
 
-    /* Maximize for 200px height specifically */
-    @media (max-height: 250px) {
-      .logo img {
-        max-height: 100px;
-      }
-
-      .countdown-value {
-        font-size: 1.75rem;
-      }
-
-      .countdown-label {
-        font-size: 0.6rem;
-      }
+    .banner {
+      font-size: clamp(40px, min(11vw, 15vh), 150px);
+      line-height: 1;
+      text-transform: uppercase;
     }
 
-    @media (max-width: 768px) {
-      .background-image {
-        object-position: 50% 80%;
-      }
+    /* ---------- The little terminal ---------- */
 
-      .logo img {
-        max-height: clamp(120px, 40vh, 150px);
-      }
+    .term { align-self: stretch; display: flex; flex-direction: column; gap: 0.1em; }
+    .log { color: var(--dim); white-space: pre-wrap; word-break: break-word; }
+    .log .ok { color: var(--fg); }
+    .log a { color: var(--fg); }
+    .prompt { display: flex; align-items: baseline; white-space: nowrap; }
+    .prompt label { color: var(--dim); }
+    .prompt input {
+      flex: 1;
+      min-width: 0;
+      margin-left: 0.25ch;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--fg);
+      caret-color: var(--fg);
+      font: inherit;
+      text-shadow: inherit;
     }
+    .prompt input::placeholder { color: var(--faint); }
+    .cursor { display: inline-block; width: 0.55em; height: 0.95em; background: var(--fg); box-shadow: var(--glow); vertical-align: -0.12em; animation: blink 1.06s steps(1) infinite; }
+    .cursor { margin-left: 0.5ch; }
+    .prompt:focus-within .cursor { display: none; }
+    .prompt:focus-within input { margin-left: 0.5ch; }
 
-    /* Animation for number changes */
-    .countdown-value {
-      transition: transform 0.3s ease;
+    /* ---------- Easter egg layers ---------- */
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgb(5 6 5 / 0.94);
+      cursor: pointer;
     }
+    .overlay pre { font-family: var(--art); line-height: 1.05; white-space: pre; text-align: left; }
+    .overlay .dimrow { color: var(--dim); }
+    .overlay .caption { position: absolute; bottom: 4vh; left: 0; right: 0; text-align: center; font-size: clamp(14px, 2.6vh, 24px); color: var(--dim); }
 
-    .countdown-value.updating {
-      transform: scale(1.1);
-    }
-
-    /* Easter egg particles */
     .particle {
       position: fixed;
       pointer-events: none;
-      z-index: 9999;
-      font-size: 32px;
-      animation: particle-float 2s ease-out forwards;
+      z-index: 60;
+      font-size: clamp(16px, 3vh, 28px);
+      animation: particle 1.4s ease-out forwards;
+    }
+    @keyframes particle {
+      to { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4); }
     }
 
-    @keyframes particle-float {
-      0% {
-        opacity: 1;
-        transform: translateY(0) translateX(0) rotate(0deg) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translateY(-100px) translateX(var(--tx, 0)) rotate(360deg) scale(0.5);
-      }
+    .nata {
+      position: fixed;
+      top: -60px;
+      z-index: 45;
+      width: var(--s);
+      height: var(--s);
+      border-radius: 50%;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.5));
+      background:
+        radial-gradient(circle at 38% 40%, #2a1404 0 7%, transparent 8%),
+        radial-gradient(circle at 60% 58%, #3b1c06 0 6%, transparent 7%),
+        radial-gradient(circle at 55% 32%, #6b3510 0 5%, transparent 6%),
+        radial-gradient(circle at 50% 50%, #f7d26a 0 38%, #e9a63a 52%, #b96a1c 58%, #f2dca6 61%, #d9b273 76%, #a8783c 100%);
+      animation: fall var(--d) linear forwards;
+      text-shadow: none;
+    }
+    @keyframes fall {
+      to { transform: translateY(calc(100vh + 120px)) rotate(var(--r)); }
+    }
+
+    .tram {
+      position: fixed;
+      bottom: 3vh;
+      left: 0;
+      z-index: 45;
+      font-family: var(--art);
+      font-size: clamp(9px, 1.8vh, 16px);
+      line-height: 1;
+      white-space: pre;
+      color: #ffc61a;
+      text-shadow: 0 0 2px #ffc61a, 0 0 14px rgb(255 198 26 / 0.45);
+      pointer-events: none;
+      animation: tram 7s linear forwards;
+    }
+    @keyframes tram {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(100vw); }
+    }
+
+    canvas.rain { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.55; }
+
+    body.fried { animation: fry 0.12s steps(2) infinite; }
+    body.fried .screen { filter: blur(1.5px) contrast(2); transform: skewX(-6deg) scaleY(1.04); }
+    @keyframes fry {
+      0% { filter: hue-rotate(0) invert(0); }
+      50% { filter: hue-rotate(90deg) invert(0.15); }
+    }
+    .panic { position: fixed; inset: 0; z-index: 70; background: #050605; padding: 4vh 4vw; font-size: clamp(14px, 2.6vh, 24px); line-height: 1.2; white-space: pre-wrap; }
+
+    /* ---------- Small embeds (down to 200px tall) ---------- */
+
+    @media (max-height: 520px) {
+      .cmdline, .term { display: none; }
+    }
+    @media (max-height: 320px) {
+      .mode-hint { display: none; }
+      .screen { gap: 0.35rem; padding: 0.4rem 0.75rem; }
+      .value, .colon { font-size: min(14vw, 26vh); }
+      .label { font-size: max(11px, 4.2vh); margin-top: 0.05em; }
+      .facts { font-size: max(13px, 6vh); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body, .roll, .colon, .cursor { animation: none; }
+      .roll { display: none; }
+      .value.tick { animation: none; }
     }
   </style>
 </head>
-<body>
-  <img src="/dc8-bg.png" alt="Devcon 8 Background" class="background-image" />
-  <div class="background-overlay"></div>
-  <div class="container">
-    <div class="logo">
-      <img src="/dc8-logo-glow.png" alt="Devcon 8 Logo" />
+<body class="crt">
+  <div class="roll" aria-hidden="true"></div>
+
+  <main class="screen">
+    <div class="cmdline" aria-hidden="true"><span class="user">guest@lisboa</span>:~$ <span id="typed"></span></div>
+
+    <h1 class="wordmark" id="wordmark" aria-label="Devcon IX" title="Devcon IX"></h1>
+
+    <p class="facts">
+      <span>Lisbon, Portugal</span> <span class="sep">//</span> <span>12–14 Oct 2027</span> <span class="sep venue-sep">//</span> <span class="venue">CCL – Lisbon Congress Centre</span>
+    </p>
+
+    <div class="countdown" id="countdown" role="timer" aria-live="off" tabindex="0" title="Click to change units"></div>
+    <div class="mode-hint" id="hint" aria-hidden="true"></div>
+
+    <div class="term" id="term">
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="prompt" id="prompt" autocomplete="off">
+        <label for="cmd">guest@lisboa:~$</label>
+        <span class="cursor" aria-hidden="true"></span>
+        <input id="cmd" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="type help" aria-label="Terminal command">
+      </form>
     </div>
-    
-    <div class="countdown" id="countdown">
-      <div class="countdown-item">
-        <div class="countdown-value" id="days">0</div>
-        <div class="countdown-label">Days</div>
-      </div>
-      <div class="countdown-item">
-        <div class="countdown-value" id="hours">0</div>
-        <div class="countdown-label">Hours</div>
-      </div>
-      <div class="countdown-item">
-        <div class="countdown-value" id="minutes">0</div>
-        <div class="countdown-label">Minutes</div>
-      </div>
-      <div class="countdown-item">
-        <div class="countdown-value" id="seconds">0</div>
-        <div class="countdown-label">Seconds</div>
-      </div>
-    </div>
-  </div>
+  </main>
+
+  <!-- 25 de Abril bridge, from the Devcon IX announcement page (lisbon/src/terminal/logo.ts). -->
+  <template id="bridge-art">    ▄ ▄ ▄         _▄▄▄                           ▄▄▄_
+   ▄█▄█▄█▄      _- █ █\                         /█ █ -_
+  ░░█████░░   _-   █ █ -_                     _- █ █   _
+░░░░░░░░░░░░░_ │   █▀█  │_                   _   █▀█   │-_
+░░░░░░░░░░░_-░░░   █ █  │ -_               _-│   █ █   │  -
+▄▀▄░▄▀▀▄░_-▄▀▄░░░░ █ █  │  │--_         _--  │   █ █   │  │-_░░░░░░░░░
+█▌█▄█▐▌█-▀▄█▐█▄▀▄░░█▀█  │  │  │---___---  │  │   █▀█   │░░▄▀▄-_▄▀▀▄░░░
+█▄█▐▌█_-▐▌█▄█▄▌▐█▄▀█ █  │  │  │  │  │  │  │  │   █ █  ▄▄█▐▌█▄█▄_▌█▄█▄▌
+  ══════════════════════════════════════════════════════════════════
+    \/\/\/\/\/\/\/\█ █\/\/\/\/\/\/\/\/\/\/\/\/\/\█ █\/\/\/\/\/\/\/
+      │     │      ▀█▀                           ▀█▀      │     │
+   -_     _-   -  ▐ ▌   _-    -     -_    -   ▐ ▌    _-     -_    -
+       -       _   ▌     -      _-     -      ▐       -     _</template>
 
   <script>
-    // Target date: November 3, 2026 at 8:00 AM Mumbai time (IST, UTC+5:30)
-    // 8:00 AM IST = 2:30 AM UTC
-    const targetDate = new Date('2026-11-03T02:30:00Z').getTime();
+  (() => {
+    'use strict'
 
-    function updateCountdown() {
-      const now = new Date().getTime();
-      const distance = targetDate - now;
+    // ---------- Facts ----------
+    // Doors at 09:00 Lisbon time (WEST, UTC+1) on day one; the last day wraps at 18:00.
+    const START = Date.parse('2027-10-12T08:00:00Z')
+    const END = Date.parse('2027-10-14T17:00:00Z')
+    const SLOT = 12 // seconds per Ethereum slot
+    const EPOCH = 32 * SLOT
 
-      if (distance < 0) {
-        // Event has passed
-        document.getElementById('days').textContent = '0';
-        document.getElementById('hours').textContent = '0';
-        document.getElementById('minutes').textContent = '0';
-        document.getElementById('seconds').textContent = '0';
-        return;
-      }
+    // ?mockNow=2027-10-11T23:59:50Z to test the countdown, the live and the after states.
+    const params = new URLSearchParams(location.search)
+    const mock = Date.parse(params.get('mockNow') || '')
+    const offset = Number.isNaN(mock) ? 0 : mock - Date.now()
+    const now = () => Date.now() + offset
 
-      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-      // Update with animation
-      updateValue('days', days);
-      updateValue('hours', hours);
-      updateValue('minutes', minutes);
-      updateValue('seconds', seconds);
+    const $ = id => document.getElementById(id)
+    const store = {
+      get: k => { try { return localStorage.getItem('dc9-countdown:' + k) } catch { return null } },
+      set: (k, v) => { try { localStorage.setItem('dc9-countdown:' + k, v) } catch {} },
     }
 
-    function updateValue(id, value) {
-      const element = document.getElementById(id);
-      const currentValue = parseInt(element.textContent) || 0;
-      
-      if (currentValue !== value) {
-        element.classList.add('updating');
-        element.textContent = value.toString().padStart(2, '0');
-        
+    // ---------- Wordmark (figlet "ANSI Shadow", same as the announcement page) ----------
+    const WIDE = [
+      '██████╗ ███████╗██╗   ██╗ ██████╗ ██████╗ ███╗   ██╗   ██╗██╗  ██╗',
+      '██╔══██╗██╔════╝██║   ██║██╔════╝██╔═══██╗████╗  ██║   ██║╚██╗██╔╝',
+      '██║  ██║█████╗  ██║   ██║██║     ██║   ██║██╔██╗ ██║   ██║ ╚███╔╝ ',
+      '██║  ██║██╔══╝  ╚██╗ ██╔╝██║     ██║   ██║██║╚██╗██║   ██║ ██╔██╗ ',
+      '██████╔╝███████╗ ╚████╔╝ ╚██████╗╚██████╔╝██║ ╚████║   ██║██╔╝ ██╗',
+      '╚═════╝ ╚══════╝  ╚═══╝   ╚═════╝ ╚═════╝ ╚═╝  ╚═══╝   ╚═╝╚═╝  ╚═╝',
+    ]
+    const IX = WIDE.map(l => l.slice(55))
+    const STACKED = [...WIDE.map(l => l.slice(0, 52)), '', ...IX]
+
+    // Box-drawing strokes render dim, so the blocks read as the letters and the rest as their shadow.
+    const shade = rows => rows
+      .map(r => r.replace(/[╗╔╝╚║═]+/g, m => `<span class="shadow">${m}</span>`))
+      .join('\n')
+
+    const wordmark = $('wordmark')
+    let wordmarkRows = WIDE
+    function fitWordmark() {
+      // Pick whichever layout comes out bigger in the space available.
+      const maxW = Math.min(innerWidth * 0.9, 1300)
+      const maxH = innerHeight * (innerHeight < 320 ? 0.3 : 0.24)
+      let best = null
+      for (const rows of [WIDE, STACKED]) {
+        wordmark.innerHTML = shade(rows)
+        wordmark.style.fontSize = '10px'
+        const w = wordmark.scrollWidth
+        const h = rows.length * 10
+        const size = Math.min((10 * maxW) / w, (10 * maxH) / h)
+        if (!best || size > best.size * 1.15) best = { rows, size }
+      }
+      wordmarkRows = best.rows
+      wordmark.innerHTML = shade(best.rows)
+      wordmark.style.fontSize = best.size.toFixed(2) + 'px'
+    }
+
+    // ---------- Countdown ----------
+    const MODES = [
+      { name: 'classic', hint: '' },
+      { name: 'beacon', hint: 'time in beacon chain units · 12s slots · 32 slots per epoch' },
+      { name: 'unix', hint: 'seconds to go · as a unix nerd would say it' },
+      { name: 'nata', hint: 'at one pastel de nata every 20 minutes' },
+    ]
+    let mode = Math.max(0, MODES.findIndex(m => m.name === store.get('mode')))
+    const cd = $('countdown')
+    const hint = $('hint')
+    let shape = ''
+
+    // Small rewards for being here on the right day.
+    const DAY_LABELS = {
+      404: 'days (not found)',
+      365: 'days · one year',
+      314: 'days · π',
+      300: 'days · this is lisbon',
+      256: 'days · 2⁸',
+      128: 'days · 2⁷',
+      100: 'days · 💯',
+      64: 'days · 2⁶',
+      42: 'days · the answer',
+      32: 'days · one epoch of days',
+      7: 'days · pack your bags',
+      2: 'days · see you soon',
+      1: 'day · tomorrow!!',
+      0: 'days · tonight!!',
+    }
+
+    function units(s) {
+      const m = MODES[mode].name
+      if (m === 'beacon') {
+        return [
+          [Math.floor(s / EPOCH), 'epochs'],
+          [Math.floor((s % EPOCH) / SLOT), 'slots'],
+          [s % SLOT, 'sec'],
+        ]
+      }
+      if (m === 'unix') return [[s, 'seconds']]
+      if (m === 'nata') return [[Math.ceil(s / 1200), 'pastéis de nata']]
+      const d = Math.floor(s / 86400)
+      return [
+        [d, DAY_LABELS[d] || 'days'],
+        [Math.floor((s % 86400) / 3600), 'hours'],
+        [Math.floor((s % 3600) / 60), 'min'],
+        [s % 60, 'sec'],
+      ]
+    }
+
+    function renderCountdown(s) {
+      const u = units(s)
+      const key = MODES[mode].name + u.length
+      if (key !== shape) {
+        shape = key
+        cd.innerHTML = u
+          .map((_, i) => (i ? '<div class="colon" aria-hidden="true">:</div>' : '') +
+            '<div class="unit"><div class="value"></div><div class="label"></div></div>')
+          .join('')
+        hint.textContent = MODES[mode].hint
+      }
+      const values = cd.querySelectorAll('.value')
+      const labels = cd.querySelectorAll('.label')
+      u.forEach(([v, label], i) => {
+        const text = i === 0 ? String(v) : String(v).padStart(2, '0')
+        if (values[i].textContent !== text) {
+          values[i].textContent = text
+          values[i].classList.remove('tick')
+          void values[i].offsetWidth
+          values[i].classList.add('tick')
+        }
+        labels[i].textContent = label
+      })
+      cd.setAttribute('aria-label', u.map(([v, l]) => `${v} ${l}`).join(', ') + ' until Devcon IX')
+    }
+
+    function cycleMode() {
+      mode = (mode + 1) % MODES.length
+      store.set('mode', MODES[mode].name)
+      tick()
+    }
+    cd.addEventListener('click', e => { e.stopPropagation(); cycleMode() })
+    cd.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycleMode() } })
+
+    let phase = ''
+    let celebrated = false
+    function tick() {
+      const t = now()
+      if (t < START) {
+        if (phase !== 'before') { phase = 'before'; shape = '' }
+        renderCountdown(Math.ceil((START - t) / 1000))
+      } else if (t < END) {
+        const day = Math.min(3, Math.floor((t - START) / 86400000) + 1)
+        if (phase !== 'live' + day) {
+          phase = 'live' + day
+          shape = ''
+          cd.innerHTML = `<div class="banner">bem-vindos</div>`
+          hint.textContent = `live now · day ${day} of 3 · ● rec`
+          document.title = '● LIVE · Devcon IX · Lisbon'
+          if (!celebrated && t - START < 60000) { celebrated = true; nataRain(60) }
+        }
+      } else if (phase !== 'after') {
+        phase = 'after'
+        shape = ''
+        cd.innerHTML = `<div class="banner">obrigado, lisboa</div>`
+        hint.textContent = 'see you at devcon x · until then: archive.devcon.org'
+      }
+    }
+
+    // ---------- Typed command line ----------
+    function typeOut(el, text, speed = 45) {
+      let i = 0
+      const step = () => {
+        el.textContent = text.slice(0, ++i)
+        if (i < text.length) setTimeout(step, speed + Math.random() * 40)
+      }
+      step()
+    }
+
+    // ---------- Terminal ----------
+    const log = $('log')
+    const cmd = $('cmd')
+    const history = []
+    let hIdx = 0
+
+    function print(html, cls) {
+      const line = document.createElement('div')
+      if (cls) line.className = cls
+      line.innerHTML = html
+      log.appendChild(line)
+      while (log.children.length > 7) log.firstChild.remove()
+    }
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
+    const THEMES = {
+      green: '66 255 115',
+      amber: '255 176 0',
+      white: '220 232 255',
+      pastel: '255 150 220',
+      blue: '90 200 255',
+    }
+    function setTheme(name) {
+      if (!THEMES[name]) return false
+      document.documentElement.style.setProperty('--ph', THEMES[name])
+      store.set('theme', name)
+      return true
+    }
+    setTheme(store.get('theme') || 'green')
+
+    const COMMANDS = {
+      help: () => print(
+        'commands: <span class="ok">date ls cat units color tram nata gm whoami sudo history waitlist clear</span>\n' +
+        'also try: clicking the countdown · the konami code · things you should never type'),
+      date: () => {
+        print(`${new Date(now()).toUTCString()}`)
+        print('<span class="ok">devcon ix</span> · 12–14 october 2027 · ccl – lisbon congress centre')
+      },
+      ls: () => print('bridge.txt  devcon.cfg  nata.exe  tram28*  waitlist  .secret'),
+      cat: arg => {
+        if (!arg) return print('cat: missing operand. try <span class="ok">cat bridge.txt</span>')
+        if (/bridge/.test(arg)) return showBridge()
+        if (/devcon\.cfg/.test(arg)) {
+          return print('edition=IX\ncity=lisbon\nvenue="CCL – Lisbon Congress Centre"\nstart=2027-10-12\nend=2027-10-14\nvibes=maximal')
+        }
+        if (/secret/.test(arg)) return print('↑ ↑ ↓ ↓ ← → ← → b a')
+        if (/nata/.test(arg)) return print('cat: nata.exe: binary file. try running it: <span class="ok">./nata.exe</span>')
+        if (/waitlist/.test(arg)) return COMMANDS.waitlist()
+        print(`cat: ${esc(arg)}: No such file or directory`)
+      },
+      units: () => { cycleMode(); print(`units: <span class="ok">${MODES[mode].name}</span>`) },
+      color: arg => {
+        if (setTheme(arg)) return print(`phosphor set to <span class="ok">${arg}</span>`)
+        print(`usage: color ${Object.keys(THEMES).join('|')}`)
+      },
+      tram: () => { tram(); print('ding ding! 🚋 tram 28 → prazeres') },
+      './tram28': () => COMMANDS.tram(),
+      nata: () => { nataRain(); print('baking… 🥧 → pastéis de nata deployed') },
+      './nata.exe': () => COMMANDS.nata(),
+      gm: () => print('gm ☀️ · bom dia, builder'),
+      gn: () => print('gn 🌙 · boa noite. the countdown never sleeps.'),
+      wagmi: () => print('we are all going to lisbon'),
+      whoami: () => print('guest. but you could be a speaker: watch devcon.org for the call for proposals'),
+      sudo: arg => {
+        if (/make me a sandwich/.test(arg)) return print('okay. 🥪 (bifana, obviously)')
+        print('guest is not in the sudoers file. this incident will be reported.')
+      },
+      history: () => print(history.map((h, i) => `${String(i + 1).padStart(3)}  ${esc(h)}`).join('\n') || '(empty)'),
+      waitlist: () => print('join the waitlist → <a href="/lisbon/" target="_top">devcon.org/lisbon</a>'),
+      archive: () => print('every devcon talk ever → <a href="https://archive.devcon.org/" target="_blank" rel="noopener">archive.devcon.org</a>'),
+      clear: () => { log.innerHTML = '' },
+      exit: () => print('there is no exit. only lisbon.'),
+      ping: () => print('PING lisboa (38.7223° N, 9.1393° W): 64 bytes · time=12 slots'),
+      uname: () => print('DevconOS 9.0.0-lisboa #IX SMP PREEMPT Oct 12 2027 eth2_64 GNU/Ethereum'),
+      vim: () => print('you are now trapped in vim until devcon x. (just kidding. :q)'),
+      emacs: () => COMMANDS.vim(),
+      rm: arg => {
+        if (/-rf?\s+\/(\s|$)|-fr\s+\//.test(arg)) return fry()
+        print(`rm: ${esc(arg || '')}: permission denied`)
+      },
+    }
+
+    cmd.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp' && history.length) {
+        e.preventDefault()
+        hIdx = Math.max(0, hIdx - 1)
+        cmd.value = history[hIdx] || ''
+      } else if (e.key === 'ArrowDown' && history.length) {
+        e.preventDefault()
+        hIdx = Math.min(history.length, hIdx + 1)
+        cmd.value = history[hIdx] || ''
+      } else if (e.key === 'Tab') {
+        e.preventDefault()
+        const hits = Object.keys(COMMANDS).filter(c => c.startsWith(cmd.value))
+        if (hits.length === 1) cmd.value = hits[0] + ' '
+        else if (hits.length) print(hits.join('  '))
+      } else if (e.key === 'Escape') {
+        cmd.value = ''
+        cmd.blur()
+      }
+    })
+
+    $('prompt').addEventListener('submit', e => {
+      e.preventDefault()
+      const line = cmd.value.trim()
+      cmd.value = ''
+      if (!line) return
+      history.push(line)
+      hIdx = history.length
+      print(`<span class="ok">$</span> ${esc(line)}`)
+      const [name, ...rest] = line.split(/\s+/)
+      const fn = COMMANDS[name.toLowerCase()]
+      if (fn) fn(rest.join(' ').toLowerCase())
+      else print(`${esc(name)}: command not found. try <span class="ok">help</span>`)
+    })
+
+    // Start typing anywhere on the page.
+    document.addEventListener('keydown', e => {
+      if (document.activeElement === cmd || e.metaKey || e.ctrlKey || e.altKey) return
+      if (document.querySelector('.overlay')) { if (e.key === 'Escape' || e.key === 'Enter') closeOverlay(); return }
+      if (e.key.length === 1 && /\S/.test(e.key) && getComputedStyle($('term')).display !== 'none') cmd.focus()
+    })
+
+    // ---------- Easter eggs ----------
+
+    // Click sparks: Ethereum diamonds in the phosphor colour.
+    const SPARKS = ['◆', '◇', '✦', '♦', 'Ξ', '░', '▓']
+    let clicks = 0
+    document.addEventListener('click', e => {
+      if (e.target.closest('a, input, .countdown, .overlay')) return
+      const n = ++clicks % 9 === 0 ? 36 : 7
+      for (let i = 0; i < n; i++) spark(e.clientX, e.clientY, n > 7)
+      if (clicks % 9 === 0) print('combo! ×9 · keep clicking, it pays no gas', 'ok')
+    })
+    function spark(x, y, big) {
+      const p = document.createElement('div')
+      p.className = 'particle'
+      p.textContent = SPARKS[(Math.random() * SPARKS.length) | 0]
+      p.style.left = x + 'px'
+      p.style.top = y + 'px'
+      const a = Math.random() * Math.PI * 2
+      const r = (big ? 120 : 50) + Math.random() * (big ? 160 : 70)
+      p.style.setProperty('--tx', Math.cos(a) * r + 'px')
+      p.style.setProperty('--ty', Math.sin(a) * r - 40 + 'px')
+      p.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg')
+      document.body.appendChild(p)
+      setTimeout(() => p.remove(), 1500)
+    }
+
+    // Double-click the wordmark: it glitches into the next edition.
+    wordmark.addEventListener('dblclick', () => {
+      const original = wordmark.innerHTML
+      const glyphs = '█▓▒░╗╔╝╚║═'
+      let n = 0
+      const id = setInterval(() => {
+        wordmark.innerHTML = shade(wordmarkRows.map(r => r.replace(/\S/g, c => Math.random() < 0.3 ? glyphs[(Math.random() * glyphs.length) | 0] : c)))
+        if (++n > 14) { clearInterval(id); wordmark.innerHTML = original }
+      }, 60)
+      print('devcon ix → devcon x: rebase pending… ⏳ (not yet)')
+    })
+
+    // The bridge, full screen.
+    function showBridge() {
+      closeOverlay()
+      const rows = $('bridge-art').innerHTML.split('\n')
+      const o = document.createElement('div')
+      o.className = 'overlay'
+      o.innerHTML = '<pre></pre><div class="caption">ponte 25 de abril · lisboa · click or esc to close</div>'
+      const pre = o.firstChild
+      pre.innerHTML = rows.map((r, i) => (i >= 11 ? `<span class="dimrow">${r}</span>` : r)).join('\n')
+      document.body.appendChild(o)
+      pre.style.fontSize = '10px'
+      const size = Math.min((10 * innerWidth * 0.9) / pre.scrollWidth, (10 * innerHeight * 0.7) / (rows.length * 10.5))
+      pre.style.fontSize = size + 'px'
+      o.addEventListener('click', closeOverlay)
+    }
+    function closeOverlay() { document.querySelectorAll('.overlay').forEach(o => o.remove()) }
+
+    function nataRain(count = 28) {
+      for (let i = 0; i < count; i++) {
         setTimeout(() => {
-          element.classList.remove('updating');
-        }, 300);
-      } else {
-        element.textContent = value.toString().padStart(2, '0');
+          const n = document.createElement('div')
+          n.className = 'nata'
+          n.style.left = Math.random() * 100 + 'vw'
+          n.style.setProperty('--s', 28 + Math.random() * 34 + 'px')
+          n.style.setProperty('--d', 2.6 + Math.random() * 2.4 + 's')
+          n.style.setProperty('--r', Math.random() * 720 - 360 + 'deg')
+          document.body.appendChild(n)
+          setTimeout(() => n.remove(), 5200)
+        }, i * 90)
       }
     }
 
-    // Update immediately and then every second
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
+    let audio
+    function ding() {
+      try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)()
+        ;[0, 0.32].forEach(t => {
+          const o = audio.createOscillator()
+          const g = audio.createGain()
+          o.type = 'triangle'
+          o.frequency.value = 1568
+          g.gain.setValueAtTime(0.0001, audio.currentTime + t)
+          g.gain.exponentialRampToValueAtTime(0.18, audio.currentTime + t + 0.01)
+          g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + t + 0.6)
+          o.connect(g).connect(audio.destination)
+          o.start(audio.currentTime + t)
+          o.stop(audio.currentTime + t + 0.65)
+        })
+      } catch {}
+    }
 
-    // Easter egg: Create particles on click
-    const particles = ['✨', '⭐', '💫', '🌟', '⚡', '🦄'];
-    let clickCount = 0;
+    function tram() {
+      ding()
+      const t = document.createElement('pre')
+      t.className = 'tram'
+      t.textContent = [
+        '      ________________________________',
+        '     /  _   _   _   _   _   _   ___ \\_',
+        '    |  |_| |_| |_| |_| |_| |_| | 28| |',
+        '    |  ____________________________  |',
+        '    | |  CARRIS  ·  PRAZERES       | |',
+        '    |_|____________________________|_|',
+        '      (@)(@)                (@)(@)    ',
+        '══════════════════════════════════════════',
+      ].join('\n')
+      document.body.appendChild(t)
+      setTimeout(() => t.remove(), 7200)
+    }
 
-    document.addEventListener('click', function(e) {
-      clickCount++;
-      
-      // Create 5-8 particles at click location
-      const particleCount = 5 + Math.floor(Math.random() * 4);
-      
-      for (let i = 0; i < particleCount; i++) {
-        createParticle(e.clientX, e.clientY);
+    // Konami: Ethereum rain behind everything.
+    const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']
+    let k = 0
+    document.addEventListener('keydown', e => {
+      k = e.key === KONAMI[k] || e.key.toLowerCase() === KONAMI[k] ? k + 1 : e.key === KONAMI[0] ? 1 : 0
+      if (k === KONAMI.length) {
+        k = 0
+        cmd.value = ''
+        print('+30 lives · ξ rain enabled', 'ok')
+        rain()
       }
-
-      // Special effect every 3 clicks
-      if (clickCount % 3 === 0) {
-        createParticleBurst(e.clientX, e.clientY);
+    })
+    function rain() {
+      if (document.querySelector('canvas.rain')) return
+      const c = document.createElement('canvas')
+      c.className = 'rain'
+      document.body.prepend(c)
+      const x = c.getContext('2d')
+      const fs = 18
+      let cols, drops
+      const size = () => {
+        c.width = innerWidth
+        c.height = innerHeight
+        cols = Math.ceil(innerWidth / fs)
+        drops = Array.from({ length: cols }, () => Math.random() * -40)
       }
-    });
+      size()
+      const chars = '0123456789abcdefΞ◆◇'
+      const ph = getComputedStyle(document.documentElement).getPropertyValue('--ph').trim().split(/\s+/).join(',')
+      const started = performance.now()
+      const frame = t => {
+        x.fillStyle = 'rgba(6,7,6,0.14)'
+        x.fillRect(0, 0, c.width, c.height)
+        x.font = fs + 'px VT323, monospace'
+        x.fillStyle = `rgb(${ph})`
+        drops.forEach((d, i) => {
+          x.fillText(chars[(Math.random() * chars.length) | 0], i * fs, d * fs)
+          drops[i] = d * fs > c.height && Math.random() > 0.97 ? 0 : d + 1
+        })
+        if (t - started < 12000) requestAnimationFrame(frame)
+        else c.animate([{ opacity: 0.55 }, { opacity: 0 }], 1200).onfinish = () => c.remove()
+      }
+      requestAnimationFrame(frame)
+    }
 
-    function createParticle(x, y) {
-      const particle = document.createElement('div');
-      particle.className = 'particle';
-      particle.textContent = particles[Math.floor(Math.random() * particles.length)];
-      particle.style.left = x + 'px';
-      particle.style.top = y + 'px';
-      particle.style.setProperty('--tx', (Math.random() * 200 - 100) + 'px');
-      particle.style.animationDuration = (1 + Math.random() * 1.5) + 's';
-      
-      document.body.appendChild(particle);
-      
+    // `rm -rf /`: you asked for it.
+    function fry() {
+      document.body.classList.add('fried')
       setTimeout(() => {
-        particle.remove();
-      }, 3000);
+        document.body.classList.remove('fried')
+        const p = document.createElement('div')
+        p.className = 'panic'
+        document.body.appendChild(p)
+        const lines = [
+          'Kernel panic - not syncing: Attempted to kill the conference!',
+          'CPU: 0 PID: 1 Comm: devcon Tainted: G  D  9.0.0-lisboa',
+          'Call Trace:',
+          '  countdown_tick+0x2a/0x1337',
+          '  pastel_de_nata_oven+0xff/0x100',
+          '  tram28_brake+0x28/0x28',
+          '---[ end Kernel panic ]---',
+          '',
+          'just kidding. the merkle root remembers everything.',
+          'rebooting…',
+        ]
+        lines.forEach((l, i) => setTimeout(() => { p.textContent += l + '\n' }, i * 160))
+        setTimeout(() => location.reload(), lines.length * 160 + 1400)
+      }, 1400)
     }
 
-    function createParticleBurst(x, y) {
-      // Create a burst of particles
-      for (let i = 0; i < 15; i++) {
-        setTimeout(() => {
-          createParticle(
-            x + (Math.random() * 100 - 50),
-            y + (Math.random() * 100 - 50)
-          );
-        }, i * 20);
-      }
-    }
+    // Away from the tab.
+    const title = document.title
+    document.addEventListener('visibilitychange', () => {
+      if (phase !== 'before') return
+      document.title = document.hidden ? 'lisbon misses you 🇵🇹' : title
+    })
+
+    // For the people who open devtools.
+    console.log(
+      '%c\n' + WIDE.join('\n') + '\n',
+      'color:#42ff73;font-family:monospace;line-height:1;text-shadow:0 0 6px #42ff73',
+    )
+    console.log('%cpsst, builder. type `help` on the page, or try ↑↑↓↓←→←→BA.', 'color:#42ff73;font-size:13px')
+
+    // ---------- Boot ----------
+    fitWordmark()
+    addEventListener('resize', fitWordmark)
+    document.fonts && document.fonts.ready.then(fitWordmark)
+    tick()
+    setInterval(tick, 1000)
+    setTimeout(() => typeOut($('typed'), './countdown --to lisboa --edition IX'), 300)
+    if (offset) print(`mockNow active: ${new Date(now()).toISOString()}`, 'ok')
+  })()
   </script>
 </body>
 </html>
