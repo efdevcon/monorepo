@@ -7,7 +7,7 @@
     "build": "pnpm typecheck:sw && node scripts/build-sw.mjs && next build",
     "typecheck:sw": "tsc --noEmit --strict --skipLibCheck --isolatedModules --target es2022 --lib webworker,es2022 --module esnext --moduleResolution bundler src/sw/ipfs-sw.ts",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@helia/fallback-router": "1.1.2",
@@ -20,7 +20,7 @@
     "helia": "7.1.16",
     "hls.js": "1.7.4",
     "lib": "workspace:*",
-    "next": "15.3.9",
+    "next": "15.5.29",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-slick": "^0.30.3",
@@ -35,7 +35,7 @@
     "@types/react-slick": "^0.23.13",
     "esbuild": "0.28.2",
     "eslint": "^9",
-    "eslint-config-next": "15.3.9",
+    "eslint-config-next": "15.5.29",
     "postcss": "^8",
     "sass": "1.44.0",
     "tailwindcss": "^3.4.1",
