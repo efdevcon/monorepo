@@ -7,7 +7,8 @@
     "build": "pnpm typecheck:sw && node scripts/build-sw.mjs && next build",
     "typecheck:sw": "tsc --noEmit --strict --skipLibCheck --isolatedModules --target es2022 --lib webworker,es2022 --module esnext --moduleResolution bundler src/sw/ipfs-sw.ts",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint",
+    "lint:fix": "eslint --fix"
   },
   "dependencies": {
     "@helia/fallback-router": "1.1.2",
