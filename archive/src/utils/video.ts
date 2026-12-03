@@ -1,3 +1,4 @@
+import type { ArchiveVideo } from "@/types";
 import { editionLabel } from "@/utils/editions";
 
 interface VideoLike {
@@ -16,6 +17,14 @@ interface VideoLike {
  */
 export const youtubeThumbnail = (youtubeId: string, size: "hq720" | "hqdefault" = "hq720") =>
   `https://img.youtube.com/vi/${youtubeId}/${size}.jpg`;
+
+/**
+ * The card thumbnail: "hqdefault", which exists for every video (unlike
+ * "hq720"). Its letterbox bars are exactly what the card's object-fit: cover
+ * crops off a 16:9 box.
+ */
+export const youtubeCardThumbnail = (youtubeId: string) =>
+  `https://i.ytimg.com/vi_webp/${youtubeId}/hqdefault.webp`;
 
 /** Editions whose sessions have a share card on devcon.org (its schedule social image). */
 const DEVCON_ORG_CARD_EVENTS = ["devcon-7", "devcon8"];
@@ -76,3 +85,21 @@ export function videoDescription(video: VideoLike): string {
   if (!body) return clip(`Watch “${video.title}”${names ? ` by ${names}` : ""}, recorded at ${edition}.`, DESCRIPTION_LENGTH);
   return clip(`${names ? `${names} at ` : ""}${edition}: ${body}`, DESCRIPTION_LENGTH);
 }
+
+const CARD_DESCRIPTION_LENGTH = 240;
+
+/**
+ * Only what a VideoCard shows. Server components pass videos to client
+ * components, and everything passed is serialized into the page's HTML.
+ */
+export const cardVideo = ({ id, eventId, title, type, duration, sources_youtubeId, description, speakers }: ArchiveVideo) =>
+  ({
+    id,
+    eventId,
+    title,
+    type,
+    duration,
+    sources_youtubeId,
+    description: clip(description ?? "", CARD_DESCRIPTION_LENGTH),
+    speakers: speakers?.map(({ name }) => ({ name })),
+  }) as ArchiveVideo;
