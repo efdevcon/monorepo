@@ -1,1 +1,1 @@
-export { Card, BasicCard } from './Card'
+export { BasicCard } from './Card'

@@ -40,6 +40,8 @@ export const Tabs = React.forwardRef((props: TabsProps, ref: any) => {
     ) {
       onSelectTab(tabFromQueryString);
     }
+    // Only on mount: afterwards the active tab drives the query string, not the other way round.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useImperativeHandle(ref, () => ({

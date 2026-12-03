@@ -17,6 +17,7 @@ import { useArchiveSearch } from "@/hooks/useArchiveSearch";
 import { Pagination } from "@/components/common/pagination";
 import { useQueryStringer } from "@/hooks/useQueryStringer";
 import { Loader } from "@/components/common/loader";
+import { useSearchParams } from "next/navigation";
 
 type WatchProps = {};
 
@@ -26,6 +27,7 @@ export const Watch = (props: WatchProps) => {
   const [from, setFrom] = useState(0);
   const defaultPageSize = 12;
   const filterState = useVideoFilter();
+  const searchParams = useSearchParams();
   const sortState = useSort(
     [],
     [
@@ -46,8 +48,11 @@ export const Watch = (props: WatchProps) => {
       },
     ],
     false,
-    "desc"
+    "desc",
+    { key: searchParams.get("sort"), direction: searchParams.get("order") }
   );
+
+  const sortKey = sortState.fields[sortState.sortBy].key;
 
   const qs = useQueryStringer(
     {
@@ -55,7 +60,7 @@ export const Watch = (props: WatchProps) => {
       tags: filterState.tagsFilterState?.activeFilter,
       expertise: filterState.expertiseFilterState?.activeFilter,
       type: filterState.typeFilterState?.activeFilter,
-      sort: sortState.fields[sortState.sortBy].key,
+      sort: sortKey,
       order: sortState.sortDirection,
       q: filterState.searchFilterState?.activeFilter,
     },
@@ -76,7 +81,7 @@ export const Watch = (props: WatchProps) => {
     filterState.expertiseFilterState?.activeFilter,
     filterState.typeFilterState?.activeFilter,
     filterState.searchFilterState?.activeFilter,
-    sortState.fields[sortState.sortBy].key,
+    sortKey,
     sortState.sortDirection,
   ]);
 

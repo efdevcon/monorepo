@@ -143,6 +143,8 @@ export const useVideoFilter = () => {
       expertiseFilterState?.setActiveFilter(initialFilters.expertise);
     if (initialFilters.type)
       typeFilterState?.setActiveFilter(initialFilters.type);
+    // Only on mount: restores the filters from the URL once; re-running it would undo the user's changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const editionFilter =

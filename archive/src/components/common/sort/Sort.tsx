@@ -43,11 +43,17 @@ export const useSort = (
   data: any[],
   fields: Field[],
   resetOnThirdClick = true,
-  defaultDirection: "asc" | "desc" = "asc"
+  defaultDirection: "asc" | "desc" = "asc",
+  initial?: { key?: string | null; direction?: string | null }
 ): SortState => {
-  const [sortBy, setSortBy] = React.useState<number>(0);
-  const [sortDirection, setSortDirection] =
-    React.useState<any>(defaultDirection);
+  const [sortBy, setSortBy] = React.useState<number>(() =>
+    Math.max(0, fields.findIndex((field) => field.key === initial?.key))
+  );
+  const [sortDirection, setSortDirection] = React.useState<any>(() =>
+    initial?.direction === "asc" || initial?.direction === "desc"
+      ? initial.direction
+      : defaultDirection
+  );
 
   const setSort = (nextsortBy: number) => {
     const alreadySortedByField = sortBy === nextsortBy;
