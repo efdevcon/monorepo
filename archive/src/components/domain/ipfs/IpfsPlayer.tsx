@@ -140,8 +140,6 @@ export const IpfsPlayer = ({
 
       if (Hls.isSupported()) {
         const instance = new Hls();
-        // Load subtitle cues but let IpfsControls draw them.
-        instance.subtitleDisplay = false;
         hlsRef.current = instance;
         instance.on(Hls.Events.MANIFEST_PARSED, () => {
           if (!cancelled) setQualities(qualityOptions(instance.levels));
@@ -199,9 +197,10 @@ export const IpfsPlayer = ({
     }
     const video = videoRef.current;
     if (!video) return;
-    // "hidden": cues load and fire, but the browser doesn't draw them.
+    // The browser draws the captions, so the viewer's own caption settings
+    // (size, colours, background) apply.
     const tracks = Array.from(video.textTracks).filter(isCaptionTrack);
-    tracks.forEach((track, i) => (track.mode = on && i === 0 ? "hidden" : "disabled"));
+    tracks.forEach((track, i) => (track.mode = on && i === 0 ? "showing" : "disabled"));
   }, []);
 
   const overlay = MESSAGES[status];

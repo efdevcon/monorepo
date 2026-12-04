@@ -5,7 +5,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 /**
  * Custom controls for the IPFS player. Browsers draw their own controls
  * differently, so the player hides those and renders these instead, which
- * look the same everywhere.
+ * look the same everywhere. Captions are the exception: the browser still
+ * draws those, so they follow the viewer's own caption settings.
  *
  * Keyboard shortcuts (once the player has been clicked):
  *   Space / k  play · pause     ← / →  seek 5s     j / l  seek 10s
@@ -45,10 +46,10 @@ export function IpfsControls({
 }: Props) {
   const media = useMediaState(video);
   const fullscreen = useIsFullscreen(container);
-  const caption = useCaption(video, captionsOn);
   const [idle, wake] = useIdle(IDLE_MS);
   const [menuOpen, setMenuOpen] = useState(false);
   const visible = !idle || media.paused || menuOpen;
+  usePlaceCaptions(video);
 
   // Start the idle timer when playback starts, also without pointer activity.
   useEffect(() => {
@@ -137,18 +138,6 @@ export function IpfsControls({
         onClick={onSurfaceClick}
         onDoubleClick={() => toggleFullscreen(container, video)}
       />
-
-      {caption && (
-        <div
-          className={`pointer-events-none absolute inset-x-0 flex justify-center px-4 transition-[bottom] duration-300 ${
-            visible ? "bottom-[76px]" : "bottom-6"
-          }`}
-        >
-          <span className="max-w-[90%] whitespace-pre-line rounded bg-black/75 px-2 py-0.5 text-center text-[clamp(13px,2.2vw,22px)] leading-snug text-white">
-            {caption}
-          </span>
-        </div>
-      )}
 
       {media.buffering && <Spinner />}
 
@@ -368,29 +357,49 @@ function useIdle(ms: number) {
 }
 
 /**
- * The caption text on screen now. Caption tracks are kept "hidden" (cues load
- * but the browser doesn't draw them) and rendered by the controls instead.
+ * Caption line, counted from the bottom (-1 is the bottom line): one line up
+ * from the edge. The control bar may cover them while it shows; they never move.
  */
-function useCaption(video: HTMLVideoElement, enabled: boolean) {
-  const [text, setText] = useState("");
+const CAPTION_LINE = -2;
+
+/**
+ * The browser draws captions on the bottom line of the video, tight against
+ * the edge. Place them a little higher, always at the same height (like
+ * YouTube). Only the position changes; how they look stays up to the viewer's
+ * caption settings.
+ */
+function usePlaceCaptions(video: HTMLVideoElement) {
   useEffect(() => {
-    if (!enabled) return setText("");
-    const update = () => {
-      const lines = Array.from(video.textTracks)
-        .filter((track) => track.mode !== "disabled" && (track.kind === "subtitles" || track.kind === "captions"))
-        .flatMap((track) => Array.from(track.activeCues ?? []))
-        .map((cue) => (cue as VTTCue).text.replace(/<[^>]+>/g, ""));
-      setText(lines.join("\n"));
+    const place = () => {
+      for (const track of Array.from(video.textTracks)) {
+        if (track.mode !== "showing") continue;
+        const active = new Set(Array.from(track.activeCues ?? []));
+        let movedActive = false;
+        for (const cue of Array.from(track.cues ?? [])) {
+          const vttCue = cue as VTTCue;
+          if (vttCue.line === CAPTION_LINE) continue;
+          vttCue.line = CAPTION_LINE;
+          if (active.has(cue)) movedActive = true;
+        }
+        // Browsers don't redraw a caption that is already on screen when its
+        // position changes; switching the track off and on again does.
+        if (movedActive) {
+          track.mode = "hidden";
+          track.mode = "showing";
+        }
+      }
     };
-    update();
-    video.addEventListener("timeupdate", update);
-    video.textTracks.addEventListener("change", update);
+    // Tracks and cues keep arriving while the video plays (hls.js loads
+    // subtitles in pieces), so place them again on every time update too.
+    const events = ["timeupdate", "seeked"] as const;
+    place();
+    events.forEach((event) => video.addEventListener(event, place));
+    video.textTracks.addEventListener("change", place);
     return () => {
-      video.removeEventListener("timeupdate", update);
-      video.textTracks.removeEventListener("change", update);
+      events.forEach((event) => video.removeEventListener(event, place));
+      video.textTracks.removeEventListener("change", place);
     };
-  }, [video, enabled]);
-  return text;
+  }, [video]);
 }
 
 /* ------------------------------------------------------------------- widgets */
