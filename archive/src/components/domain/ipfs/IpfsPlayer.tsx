@@ -56,6 +56,14 @@ const MESSAGES: Record<Status, string> = {
 };
 
 /**
+ * Devcon's own nodes answer within a second or two. Still loading after this
+ * long means the service worker has fallen back to the community swarm, which
+ * is slower, so the overlay says why the wait is longer.
+ */
+const SLOW_AFTER_MS = 6_000;
+const SLOW_MESSAGE = "The video is being fetched from community IPFS peers. The first load can take longer.";
+
+/**
  * Plays an IPFS video through the IPFS service worker: every request goes to
  * `/ipfs/<cid>/…` on our own origin, and the worker serves it via Helia's
  * verified-fetch — each block is checked against the CID before playback.
@@ -80,6 +88,14 @@ export const IpfsPlayer = ({
   useEffect(() => {
     onStatusChange?.(status);
   }, [status, onStatusChange]);
+
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    setSlow(false);
+    if (status !== "loading") return;
+    const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [status]);
   const [fit, setFit] = useState<"cover" | "contain">("contain");
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -251,6 +267,7 @@ export const IpfsPlayer = ({
             <span className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-white/30 border-t-white" />
           )}
           <p className="max-w-md text-sm">{overlay}</p>
+          {slow && status === "loading" && <p className="max-w-md text-xs opacity-80">{SLOW_MESSAGE}</p>}
           {failed && status !== "incompatible" && (
             <Link
               href={ipfsGatewayUrl(cid)}

@@ -27,13 +27,19 @@ export type IpfsVideoSource =
  * Works out how to play a CID (needs the service worker in control): an HLS
  * package if `<cid>/master.m3u8` exists, otherwise the CID as a single video
  * file. A gateway timeout (504) means nothing reachable has the content.
+ * The first 504 is retried once: on a cold start the worker's network node is
+ * only just up, and the second try usually gets through.
  */
 export async function resolveIpfsVideo(cid: string): Promise<IpfsVideoSource> {
   const base = ipfsVerifiedPath(cid);
   const master = `${base}/${HLS_MASTER_PLAYLIST}`;
 
   try {
-    const res = await fetch(master);
+    let res = await fetch(master);
+    if (res.status === 504) {
+      res.body?.cancel().catch(() => {});
+      res = await fetch(master);
+    }
     if (res.ok) {
       const text = await res.text();
       if (text.trimStart().startsWith("#EXTM3U")) return { kind: "hls", url: master };

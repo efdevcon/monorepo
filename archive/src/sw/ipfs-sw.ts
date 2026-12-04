@@ -45,8 +45,19 @@ const PUBLIC_GATEWAYS = ["https://trustless-gateway.link"];
 
 /** Stage 1 gets this long for first bytes before we fall back. */
 const OWN_FIRST_BYTE_TIMEOUT_MS = 10_000;
-/** Stage 2 gets this long for first bytes. */
-const NETWORK_FIRST_BYTE_TIMEOUT_MS = 20_000;
+/**
+ * Stage 2 gets this long for first bytes. Generous because a cold browser node
+ * still has to route and dial: Firefox can't use WebTransport (no certificate
+ * hashes), so it ends up on the slower secure-WebSocket path.
+ */
+const NETWORK_FIRST_BYTE_TIMEOUT_MS = 30_000;
+/**
+ * Starting a Helia node (first request of a stage only) has its own limit and
+ * does not count against the first-byte timeouts above.
+ */
+const NODE_START_TIMEOUT_MS = 30_000;
+/** Start the stage 2 node in the background once stage 1 has been silent this long. */
+const WARM_NETWORK_AFTER_MS = 2_000;
 /** How long a root CID that failed stage 1 goes straight to stage 2. */
 const SKIP_OWN_FOR_MS = 5 * 60_000;
 
@@ -197,6 +208,9 @@ async function handleIpfs(request: Request, url: URL): Promise<Response> {
       OWN_GATEWAYS.length > 0 && (skipOwnUntil.get(root) ?? 0) < Date.now();
 
     if (useOwn) {
+      // If our gateways are slow or down, have the stage 2 node starting while
+      // stage 1 is still waiting, so a fallback doesn't also pay for the start.
+      const warm = setTimeout(() => void getNetworkFetch().catch(() => {}), WARM_NETWORK_AFTER_MS);
       try {
         const response = await attempt(getOwnFetch, resource, request, OWN_FIRST_BYTE_TIMEOUT_MS);
         // < 500 is a verified answer (incl. 404 "no such path"); 5xx means
@@ -205,6 +219,8 @@ async function handleIpfs(request: Request, url: URL): Promise<Response> {
         response.body?.cancel().catch(() => {});
       } catch (err) {
         if (request.signal.aborted) throw err;
+      } finally {
+        clearTimeout(warm);
       }
       skipOwnUntil.set(root, Date.now() + SKIP_OWN_FOR_MS);
     }
@@ -222,7 +238,10 @@ async function handleIpfs(request: Request, url: URL): Promise<Response> {
 
 /**
  * One verified-fetch call, aborted when the page cancels the request (e.g.
- * seeking) or when no response arrives within `timeoutMs`.
+ * seeking) or when no response arrives within `timeoutMs`. The clock starts
+ * once the stage's node is running: on a cold start (first video after the
+ * worker started) creating the node can take a large part of the budget,
+ * especially in slower browsers.
  */
 async function attempt(
   getFetch: () => Promise<VerifiedFetch>,
@@ -230,17 +249,19 @@ async function attempt(
   request: Request,
   timeoutMs: number
 ): Promise<Response> {
+  // Not cancelled with the request: the node is shared and the next request needs it.
+  const verifiedFetch = await startNode(getFetch);
+
   const abort = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {
     timedOut = true;
     abort.abort();
   }, timeoutMs);
+  if (request.signal.aborted) abort.abort();
   request.signal.addEventListener("abort", () => abort.abort(), { once: true });
 
   try {
-    const verifiedFetch = await getFetch();
-
     const headers = new Headers();
     const range = request.headers.get("range");
     if (range) headers.set("range", range);
@@ -255,6 +276,22 @@ async function attempt(
     throw err;
   } finally {
     // The abort listener stays: cancelling mid-stream (seeking) should stop the fetch too.
+    clearTimeout(timer);
+  }
+}
+
+/** Waits for a stage's node, giving up (as a timeout → 504) after NODE_START_TIMEOUT_MS. */
+async function startNode(getFetch: () => Promise<VerifiedFetch>): Promise<VerifiedFetch> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new FirstByteTimeout(`IPFS node did not start within ${NODE_START_TIMEOUT_MS / 1000}s`)),
+      NODE_START_TIMEOUT_MS
+    );
+  });
+  try {
+    return await Promise.race([getFetch(), deadline]);
+  } finally {
     clearTimeout(timer);
   }
 }

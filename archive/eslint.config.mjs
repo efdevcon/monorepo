@@ -10,8 +10,10 @@ const compat = new FlatCompat({
   resolvePluginsRelativeTo: dirname(require.resolve("eslint-config-next/package.json")),
 });
 
-export default [
+const config = [
   ...compat.extends("next/core-web-vitals"),
   { rules: { "@next/next/no-img-element": "off" } },
   { ignores: [".next/", "public/ipfs-sw.js"] },
 ];
+
+export default config;
