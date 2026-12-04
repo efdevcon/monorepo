@@ -9,6 +9,7 @@ import GithubIcon from '../icons/github.svg?react'
 import YoutubeIcon from '../icons/youtube.svg?react'
 import TelegramIcon from '../icons/telegram.svg?react'
 import FarcasterIcon from '../icons/farcaster.svg?react'
+import BlueskyIcon from '../icons/bluesky.svg?react'
 
 const ICONS: Record<string, ComponentType<{ className?: string }>> = {
   'com.twitter': TwitterIcon,
@@ -17,6 +18,7 @@ const ICONS: Record<string, ComponentType<{ className?: string }>> = {
   'com.youtube': YoutubeIcon,
   'org.telegram': TelegramIcon,
   'xyz.farcaster': FarcasterIcon,
+  'app.bsky': BlueskyIcon,
   email: Mail,
 }
 

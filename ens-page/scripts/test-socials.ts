@@ -8,6 +8,8 @@ assert.equal(socialUrl('com.instagram', 'efdevcon'), 'https://instagram.com/efde
 assert.equal(socialUrl('com.github', 'efdevcon'), 'https://github.com/efdevcon')
 assert.equal(socialUrl('org.telegram', 'devcon'), 'https://t.me/devcon')
 assert.equal(socialUrl('xyz.farcaster', 'devcon'), 'https://warpcast.com/devcon')
+assert.equal(socialUrl('app.bsky', 'devcon.org'), 'https://bsky.app/profile/devcon.org')
+assert.equal(socialUrl('app.bsky', '@devcon.org'), 'https://bsky.app/profile/devcon.org')
 assert.equal(socialUrl('email', 'support@devcon.org'), 'mailto:support@devcon.org')
 assert.equal(socialUrl('com.youtube', 'EthereumDevcon'), 'https://youtube.com/@EthereumDevcon')
 assert.equal(

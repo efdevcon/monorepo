@@ -26,11 +26,12 @@ Spec: ../../docs/superpowers/specs/2026-08-10-ens-page-design.md
 ## Data flow
 
 - ENS records (avatar, header, description, url, com.twitter, com.instagram,
-  com.github, com.youtube, org.telegram, xyz.farcaster, email, name): edit at
+  com.github, com.youtube, org.telegram, xyz.farcaster, app.bsky, email, name): edit at
   app.ens.domains with the name owner's wallet. Live on the site immediately,
   no redeploy. Unset records simply don't render. Full http(s) URLs in a
   record pass through untouched; bare usernames get the service URL built
   around them (see src/lib/socials.ts).
+  - app.bsky is our own key (ENS has no Bluesky standard); it holds the handle, e.g. devcon.org.
   - xyz.farcaster conventionally holds an account username, not a channel;
     channel links can either be a full URL in the record or a Notion link.
 - Campaign links: Notion database (Title, URL, Image, Order, Visible),
@@ -88,3 +89,30 @@ devcon.org with `VITE_LINKS_API=http://localhost:3000/api/links/ pnpm dev`.
   dweb.link / ipfs.io previews instead.
 - dweb.link and ipfs.io serve browsers a "Service Worker Gateway" bootstrap
   page first (curl sees the raw content). eth.limo serves content directly.
+
+## Fixing records outside the ENS app
+
+`public/fix-records.html` is a static page shipped with every build, so it
+is reachable at `/fix-records.html` on the pinned site (for example
+devcon.eth.limo/fix-records.html, or any IPFS gateway URL of the CID). For
+local use serve it over http (`pnpm dev`, or `python3 -m http.server` from
+`public/`); wallet extensions do not inject on file:// pages. Opened from an
+IPFS build it detects the build's CID (gateway URL or eth.limo header) and the
+name the build was made for (`<meta name="ens-name">`, stamped by
+vite.config.ts), and pre-fills both. The avatar and header defaults point at
+copies on devcon.org (`devcon/public/assets/images/devcon-avatar.jpg` and
+`devcon-header.jpg`), not at euc.li, so they do not depend on uploads made
+through the ENS app for one particular name. It reads the name's live records through the universal
+resolver, diffs them against the desired set in the page, and writes only
+the differences as one multicall from the connected wallet. It handles both
+a dedicated ENSv2 resolver (records keyed by DNS-encoded name) and the
+classic public resolver (keyed by namehash). Use it when the ENS app refuses
+a value. Keep social values plain handles: the app builds links as
+prefix + encodeURIComponent(value), so a path or query in the value is
+percent-encoded and the link breaks.
+
+Two ENS app facts worth knowing: app.ens.domains is ENSv2-only and shows
+"This name can't be edited" for names that are not upgraded; the previous
+manager still runs at legacy.app.ens.domains with the old `?tab=` URLs.
+Setting up a resolver in the new app deploys a fresh dedicated resolver with
+only the values entered, so copy the full record set across afterwards.

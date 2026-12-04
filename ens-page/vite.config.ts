@@ -59,7 +59,13 @@ function ensTitle(): Plugin {
 function buildStamp(): Plugin {
   return {
     name: 'build-stamp',
-    transformIndexHtml: html => html.replace('</head>', `  <meta name="build" content="${new Date().toISOString()}" />\n  </head>`),
+    transformIndexHtml: html =>
+      html.replace(
+        '</head>',
+        `  <meta name="build" content="${new Date().toISOString()}" />\n` +
+          // Lets /fix-records.html learn which name this build serves.
+          `  <meta name="ens-name" content="${ENS_NAME}" />\n  </head>`,
+      ),
   }
 }
 

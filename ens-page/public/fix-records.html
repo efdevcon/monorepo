@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ENS record fixer</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fafaf7;
+        --fg: #1b1b1f;
+        --muted: #6b6b73;
+        --line: #d9d9d3;
+        --ok: #1f7a3d;
+        --warn: #b45309;
+        --bad: #b42318;
+        --accent: #3b5bdb;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141416;
+          --fg: #ececec;
+          --muted: #9a9aa3;
+          --line: #33333a;
+          --ok: #4ade80;
+          --warn: #fbbf24;
+          --bad: #f87171;
+          --accent: #8da2ff;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 24px 16px 64px;
+        background: var(--bg);
+        color: var(--fg);
+        font: 14px/1.45 ui-sans-serif, system-ui, sans-serif;
+        max-width: 1100px;
+        margin-inline: auto;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      p.lead {
+        color: var(--muted);
+        margin: 0 0 20px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+        margin-bottom: 16px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12px;
+        color: var(--muted);
+        min-width: 0;
+      }
+      input,
+      textarea,
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      input,
+      textarea {
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 8px;
+      }
+      input {
+        min-width: 240px;
+      }
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 230px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+      }
+      button {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 7px 12px;
+        background: transparent;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 16px 0;
+        font-size: 13px;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+        word-break: break-all;
+      }
+      th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      td.s {
+        white-space: nowrap;
+        word-break: normal;
+      }
+      .badge {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.5;
+      }
+      .badge.ok {
+        background: color-mix(in srgb, var(--ok) 15%, transparent);
+        color: var(--ok);
+      }
+      .badge.set {
+        background: color-mix(in srgb, var(--warn) 18%, transparent);
+        color: var(--warn);
+      }
+      #connect {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #connect::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+      #connect.connected {
+        border-color: var(--ok);
+        color: var(--ok);
+      }
+      #connect.connected::before {
+        background: var(--ok);
+      }
+      #connect.wrong-chain {
+        border-color: var(--warn);
+        color: var(--warn);
+      }
+      #connect.wrong-chain::before {
+        background: var(--warn);
+      }
+      #connect.missing {
+        border-color: var(--bad);
+        color: var(--bad);
+      }
+      #connect.missing::before {
+        background: var(--bad);
+      }
+      td.k {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: nowrap;
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .warn {
+        color: var(--warn);
+      }
+      .bad {
+        color: var(--bad);
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      #log {
+        white-space: pre-wrap;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px;
+        min-height: 40px;
+      }
+      a {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ENS record fixer</h1>
+    <p class="lead">
+      Reads a name's live records through the universal resolver, compares them with the desired set below, and writes
+      only the differences in one transaction from the connected wallet. Works for a dedicated ENSv2 resolver (name
+      based) and for the classic public resolver (node based).
+    </p>
+
+    <div class="row">
+      <label>ENS name <input id="name" value="d.krux.eth" /></label>
+      <label
+        >Desired contenthash (ipfs://… CID v1, blank = leave as is)
+        <input id="chash" placeholder="ipfs://bafy…" style="min-width: 420px"
+      /></label>
+      <button id="load">Reload records</button>
+      <button id="connect">Connect wallet</button>
+    </div>
+
+    <label>
+      <span>Desired text records (JSON; <code>{{name}}</code> is replaced by the ENS name; an empty string removes a record)</span>
+      <textarea id="desired"></textarea>
+    </label>
+
+    <div id="served" class="meta"></div>
+    <div id="summary" class="meta"></div>
+    <table id="table" hidden>
+      <thead>
+        <tr>
+          <th>Record</th>
+          <th>Current</th>
+          <th>Desired</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="row">
+      <button id="fix" class="primary" disabled>Fix records</button>
+    </div>
+    <div id="log"></div>
+
+    <script type="module">
+      import {
+        createPublicClient,
+        createWalletClient,
+        custom,
+        http,
+        fallback,
+        namehash,
+        encodeFunctionData,
+        decodeFunctionResult,
+        parseAbi,
+        toHex,
+        hexToBytes,
+        bytesToHex,
+        getAddress,
+      } from 'https://esm.sh/viem@2.46.2'
+      import { mainnet } from 'https://esm.sh/viem@2.46.2/chains'
+      import { normalize, packetToBytes } from 'https://esm.sh/viem@2.46.2/ens'
+
+      const DEFAULT_DESIRED = {
+        name: 'Devcon',
+        description:
+          'Devcon is the flagship event by the Ethereum Foundation. Devcon IX: Lisbon, Portugal, 12-14 Oct 2027.',
+        url: 'https://devcon.org',
+        // Hosted on devcon.org (devcon/public/assets/images), so the images do
+        // not depend on which name they were uploaded to in the ENS app.
+        avatar: 'https://devcon.org/assets/images/devcon-avatar.jpg',
+        header: 'https://devcon.org/assets/images/devcon-header.jpg',
+        email: 'support@devcon.org',
+        'com.twitter': 'EFDevcon',
+        'com.instagram': 'efdevcon',
+        'com.github': 'efdevcon',
+        'com.youtube': 'EthereumFoundation',
+        'org.telegram': 'devcon_8',
+        'xyz.farcaster': 'devcon',
+        'app.bsky': 'devcon.org',
+      }
+
+      const UNIVERSAL_RESOLVER = mainnet.contracts.ensUniversalResolver.address
+      const REGISTRY_V1 = '0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e' // ENSv1 registry
+      const urAbi = parseAbi(['function resolve(bytes name, bytes data) view returns (bytes, address)'])
+      const registryAbi = parseAbi(['function resolver(bytes32 node) view returns (address)'])
+      const readAbi = parseAbi([
+        'function text(bytes32 node, string key) view returns (string)',
+        'function contenthash(bytes32 node) view returns (bytes)',
+      ])
+      // Dedicated ENSv2 resolver: records are keyed by DNS-encoded name.
+      const v2Abi = parseAbi([
+        'function ROOT_RESOURCE() view returns (uint256)',
+        'function setText(bytes name, string key, string value)',
+        'function setContenthash(bytes name, bytes hash)',
+        'function multicall(bytes[] calls) returns (bytes[])',
+      ])
+      // Classic public resolver: records are keyed by namehash node.
+      const v1Abi = parseAbi([
+        'function setText(bytes32 node, string key, string value)',
+        'function setContenthash(bytes32 node, bytes hash)',
+        'function multicall(bytes[] calls) returns (bytes[])',
+      ])
+
+      const pub = createPublicClient({
+        chain: mainnet,
+        transport: fallback([http('https://ethereum-rpc.publicnode.com'), http('https://cloudflare-eth.com')]),
+      })
+
+      const $ = id => document.getElementById(id)
+      const log = msg => {
+        $('log').textContent += msg + '\n'
+      }
+      $('desired').value = JSON.stringify(DEFAULT_DESIRED, null, 2)
+
+      // --- where is this page served from? -----------------------------------
+      // When the page is served from an IPFS build, the build's own CID is the
+      // contenthash the name should point at. The CID comes from the gateway
+      // URL (subdomain or path gateway) or, on eth.limo, from the x-ipfs-path
+      // header of the page itself. The build stamps the name it was made for
+      // into index.html, so the CID is only pre-filled for that name.
+      const CID_RE = /\b(baf[a-z2-7]{50,})\b/
+      async function detectServed() {
+        let cid = null
+        const host = location.hostname.match(/^(baf[a-z2-7]+)\.ipfs\./)
+        const path = location.pathname.match(/\/ipfs\/(baf[a-z2-7]+)/)
+        if (host) cid = host[1]
+        else if (path) cid = path[1]
+        else {
+          try {
+            const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' })
+            const m = (r.headers.get('x-ipfs-path') || r.headers.get('x-ipfs-roots') || '').match(CID_RE)
+            if (m) cid = m[1]
+          } catch {}
+        }
+        let bakedName = null
+        try {
+          const html = await (await fetch('./index.html', { cache: 'no-store' })).text()
+          bakedName = html.match(/<meta name="ens-name" content="([^"]+)"/)?.[1] ?? null
+        } catch {}
+        return { cid, bakedName }
+      }
+      let served = { cid: null, bakedName: null }
+      function applyServed() {
+        const name = $('name').value.trim().toLowerCase()
+        if (served.cid && served.bakedName && served.bakedName.toLowerCase() === name) {
+          $('chash').value = 'ipfs://' + served.cid
+          $('served').textContent = `This page is served from the ${served.bakedName} build ipfs://${served.cid}, pre-filled as the desired contenthash.`
+        } else if (served.cid && served.bakedName) {
+          $('chash').value = ''
+          $('served').textContent = `This page is served from the ${served.bakedName} build (ipfs://${served.cid}); it is not the build for ${name || 'this name'}, so no contenthash is pre-filled.`
+        } else {
+          $('served').textContent = served.bakedName
+            ? `This page is the ${served.bakedName} build, served outside IPFS, so no contenthash is pre-filled.`
+            : 'Served outside an IPFS build: enter the desired contenthash by hand if it should change.'
+        }
+        if (state) render()
+      }
+      detectServed().then(r => {
+        served = r
+        if (r.bakedName) $('name').value = r.bakedName
+        applyServed()
+        return load()
+      }).catch(e => log(`Load failed: ${e.shortMessage || e.message}`))
+
+      // --- contenthash <-> ipfs://CIDv1 (base32) ---------------------------
+      const B32 = 'abcdefghijklmnopqrstuvwxyz234567'
+      function base32Decode(str) {
+        let bits = 0,
+          value = 0
+        const out = []
+        for (const ch of str.toLowerCase()) {
+          const idx = B32.indexOf(ch)
+          if (idx < 0) throw new Error(`bad base32 char ${ch}`)
+          value = (value << 5) | idx
+          bits += 5
+          if (bits >= 8) {
+            out.push((value >>> (bits - 8)) & 0xff)
+            bits -= 8
+          }
+        }
+        return Uint8Array.from(out)
+      }
+      function base32Encode(bytes) {
+        let bits = 0,
+          value = 0,
+          out = ''
+        for (const b of bytes) {
+          value = (value << 8) | b
+          bits += 8
+          while (bits >= 5) {
+            out += B32[(value >>> (bits - 5)) & 31]
+            bits -= 5
+          }
+        }
+        if (bits > 0) out += B32[(value << (5 - bits)) & 31]
+        return out
+      }
+      function ipfsToContenthash(uri) {
+        const cid = uri.trim().replace(/^ipfs:\/\//, '').replace(/\/$/, '')
+        if (!cid.startsWith('b')) throw new Error('Only CID v1 base32 (starts with "b") is supported')
+        const cidBytes = base32Decode(cid.slice(1))
+        return bytesToHex(new Uint8Array([0xe3, 0x01, ...cidBytes]))
+      }
+      function contenthashToIpfs(hex) {
+        if (!hex || hex === '0x') return ''
+        const bytes = hexToBytes(hex)
+        if (bytes[0] !== 0xe3 || bytes[1] !== 0x01) return hex
+        return 'ipfs://b' + base32Encode(bytes.slice(2))
+      }
+
+      // --- state ------------------------------------------------------------
+      let state = null // { name, dns, node, resolver, mode, current: {key: value}, contenthash }
+      let wallet = null // { client, account }
+
+      function desiredSet(name) {
+        const parsed = JSON.parse($('desired').value)
+        const out = {}
+        for (const [k, v] of Object.entries(parsed)) out[k] = String(v).replaceAll('{{name}}', name)
+        return out
+      }
+
+      async function readViaUR(dns, node, fn, args) {
+        const data = encodeFunctionData({ abi: readAbi, functionName: fn, args: [node, ...args] })
+        const [result, resolver] = await pub.readContract({
+          address: UNIVERSAL_RESOLVER,
+          abi: urAbi,
+          functionName: 'resolve',
+          args: [dns, data],
+        })
+        return { value: decodeFunctionResult({ abi: readAbi, functionName: fn, data: result }), resolver }
+      }
+
+      async function load() {
+        $('log').textContent = ''
+        $('fix').disabled = true
+        const name = normalize($('name').value.trim())
+        const dns = toHex(packetToBytes(name))
+        const node = namehash(name)
+        const desired = desiredSet(name)
+        const keys = Object.keys(desired)
+        log(`Reading ${name} …`)
+        const current = {}
+        let resolver = null
+        for (const key of keys) {
+          const r = await readViaUR(dns, node, 'text', [key])
+          current[key] = r.value
+          resolver = r.resolver
+        }
+        const ch = await readViaUR(dns, node, 'contenthash', [])
+        const contenthash = ch.value
+        // The universal resolver answers reads for every name, but for a name
+        // that still lives in the ENSv1 registry it reports a read-only bridge
+        // contract, so writes must go to the registry's own resolver instead.
+        let mode = 'v1'
+        try {
+          await pub.readContract({ address: resolver, abi: v2Abi, functionName: 'ROOT_RESOURCE' })
+          mode = 'v2'
+        } catch {}
+        if (mode === 'v1') {
+          resolver = await pub.readContract({ address: REGISTRY_V1, abi: registryAbi, functionName: 'resolver', args: [node] })
+        }
+        state = { name, dns, node, resolver, mode, current, contenthash, desired }
+        render()
+      }
+
+      function diff() {
+        const changes = []
+        const same = (a, b) => a === b || (a.replace(/\/$/, '') === b.replace(/\/$/, '') && /^https?:\/\//i.test(a))
+        for (const [key, want] of Object.entries(state.desired)) {
+          const cur = state.current[key] ?? ''
+          if (!same(cur, want)) changes.push({ key, from: cur, to: want })
+        }
+        const wantHash = $('chash').value.trim()
+        if (wantHash) {
+          const hex = ipfsToContenthash(wantHash)
+          if (hex.toLowerCase() !== (state.contenthash || '0x').toLowerCase())
+            changes.push({ key: 'contenthash', from: contenthashToIpfs(state.contenthash), to: wantHash, hex })
+        }
+        return changes
+      }
+
+      function render() {
+        const changes = diff()
+        const changed = new Set(changes.map(c => c.key))
+        $('summary').textContent =
+          `Resolver ${state.resolver} (${state.mode === 'v2' ? 'dedicated ENSv2 resolver, name based' : 'public resolver, node based'}) · ` +
+          `${changes.length} record${changes.length === 1 ? '' : 's'} to change`
+        const tbody = $('table').querySelector('tbody')
+        tbody.innerHTML = ''
+        const rows = [
+          ...Object.keys(state.desired).map(key => ({ key, cur: state.current[key] ?? '', want: state.desired[key] })),
+          { key: 'contenthash', cur: contenthashToIpfs(state.contenthash), want: $('chash').value.trim() || '(leave)' },
+        ]
+        for (const r of rows) {
+          const tr = document.createElement('tr')
+          const status = changed.has(r.key) ? '<span class="badge set">will set</span>' : '<span class="badge ok">ok</span>'
+          tr.innerHTML = `<td class="k">${r.key}</td><td>${esc(r.cur)}</td><td>${esc(r.want)}</td><td class="s">${status}</td>`
+          tbody.appendChild(tr)
+        }
+        $('table').hidden = false
+        $('fix').textContent = changes.length ? `Fix ${changes.length} record${changes.length === 1 ? '' : 's'}` : 'Nothing to fix'
+        $('fix').disabled = !(changes.length && wallet)
+      }
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
+      const short = a => a.slice(0, 6) + '…' + a.slice(-4)
+      function setWalletUi(kind, text) {
+        const b = $('connect')
+        b.className = kind
+        b.textContent = text
+      }
+      async function syncWallet(accounts) {
+        if (!accounts?.length) {
+          wallet = null
+          setWalletUi('', 'Connect wallet')
+        } else {
+          const client = createWalletClient({ chain: mainnet, transport: custom(window.ethereum) })
+          const account = getAddress(accounts[0])
+          const chainId = Number(await window.ethereum.request({ method: 'eth_chainId' }))
+          if (chainId === mainnet.id) {
+            wallet = { client, account }
+            setWalletUi('connected', `Connected ${short(account)}`)
+          } else {
+            wallet = null
+            setWalletUi('wrong-chain', `${short(account)} · switch to Ethereum mainnet`)
+          }
+        }
+        if (state) render()
+      }
+      async function connect() {
+        if (!window.ethereum) {
+          setWalletUi('missing', 'No wallet extension found')
+          log('No injected wallet found (window.ethereum). Open this page in a browser with MetaMask, Rabby or similar.')
+          return
+        }
+        if ($('connect').classList.contains('wrong-chain')) {
+          try {
+            await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x1' }] })
+          } catch (e) {
+            log(`Could not switch to Ethereum mainnet: ${e.shortMessage || e.message}`)
+          }
+          return syncWallet(await window.ethereum.request({ method: 'eth_accounts' }))
+        }
+        setWalletUi('', 'Connecting …')
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' })
+        await syncWallet(accounts)
+      }
+      if (window.ethereum) {
+        window.ethereum.on?.('accountsChanged', accounts => syncWallet(accounts))
+        window.ethereum.on?.('chainChanged', () => window.ethereum.request({ method: 'eth_accounts' }).then(syncWallet))
+        // Restore a wallet that already authorised this origin, without a prompt.
+        window.ethereum.request({ method: 'eth_accounts' }).then(syncWallet).catch(() => {})
+      } else {
+        setWalletUi('missing', 'No wallet extension found')
+      }
+
+      async function fix() {
+        const changes = diff()
+        if (!changes.length || !wallet) return
+        const abi = state.mode === 'v2' ? v2Abi : v1Abi
+        const subject = state.mode === 'v2' ? state.dns : state.node
+        const calls = changes.map(c =>
+          c.key === 'contenthash'
+            ? encodeFunctionData({ abi, functionName: 'setContenthash', args: [subject, c.hex] })
+            : encodeFunctionData({ abi, functionName: 'setText', args: [subject, c.key, c.to] }),
+        )
+        $('fix').disabled = true
+        log(`Sending multicall with ${calls.length} call${calls.length === 1 ? '' : 's'} to ${state.resolver} …`)
+        try {
+          const hash = await wallet.client.writeContract({
+            account: wallet.account,
+            address: state.resolver,
+            abi,
+            functionName: 'multicall',
+            args: [calls],
+          })
+          log(`Transaction ${hash}\nhttps://etherscan.io/tx/${hash}\nWaiting for confirmation …`)
+          const receipt = await pub.waitForTransactionReceipt({ hash })
+          log(`Status: ${receipt.status} (block ${receipt.blockNumber})`)
+          await load()
+        } catch (e) {
+          log(`Failed: ${e.shortMessage || e.message}`)
+          $('fix').disabled = false
+        }
+      }
+
+      $('load').onclick = () => load().catch(e => log(`Load failed: ${e.shortMessage || e.message}`))
+      $('connect').onclick = () =>
+        connect().catch(e => {
+          setWalletUi('', 'Connect wallet')
+          log(`Connect failed: ${e.shortMessage || e.message}`)
+        })
+      $('fix').onclick = fix
+      $('chash').oninput = () => state && render()
+      $('name').onchange = () => {
+        applyServed()
+        load().catch(e => log(`Load failed: ${e.shortMessage || e.message}`))
+      }
+      $('desired').oninput = () => {
+        if (!state) return
+        try {
+          state.desired = desiredSet(state.name)
+          render()
+        } catch {}
+      }
+    </script>
+  </body>
+</html>

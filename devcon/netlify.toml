@@ -70,6 +70,14 @@
   to = "/lisbon/index.html"
   status = 200
 
+# Profile images referenced from ENS records (avatar, header). ENS clients
+# fetch the URL cross-origin to tell an image from NFT metadata JSON, so
+# allow that read; without it the check fails and only the <img> fallback works.
+[[headers]]
+  for = "/assets/images/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
 # Vite hashes its asset names, so a changed file gets a new name. Cache for good.
 [[headers]]
   for = "/lisbon/assets/*"

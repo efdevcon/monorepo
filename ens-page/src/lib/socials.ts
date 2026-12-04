@@ -15,6 +15,8 @@ const SOCIALS: Record<string, SocialDef> = {
   'com.youtube': { label: 'YouTube', build: v => `https://youtube.com/@${v}` },
   'org.telegram': { label: 'Telegram', build: v => `https://t.me/${v}` },
   'xyz.farcaster': { label: 'Farcaster', build: v => `https://warpcast.com/${v}` },
+  // No ENS-standard key for Bluesky: reverse-domain of bsky.app. Value = handle (e.g. devcon.org).
+  'app.bsky': { label: 'Bluesky', build: v => `https://bsky.app/profile/${v}` },
   email: { label: 'Email', build: v => `mailto:${v}` },
 }
 
