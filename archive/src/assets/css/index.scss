@@ -1,45 +1,53 @@
+@use 'sass:meta';
 @use 'src/assets/css/partials/index' as *;
-@use 'global/general';
-@use 'global/buttons';
-@use 'global/labels';
-@use 'global/gaps';
-@use 'global/fonts';
-@use 'global/markdown';
-@use 'global/icons';
-@use 'global/layout';
-@use 'global/colors';
-@use 'vendor/react-slick.scss';
 
-* {
-  padding: 0;
-  margin: 0;
-  border: 0;
-  box-sizing: border-box;
-  min-height: 0;
-  min-width: 0;
-}
+// The site's global styles live in the `site` cascade layer (order declared in
+// globals.css: below components and utilities). Unlayered, the broad resets
+// here (`*`, `button`) would override third-party layered CSS such as the
+// Video.js skin, whatever its specificity.
+@layer site {
+  @include meta.load-css('global/general');
+  @include meta.load-css('global/buttons');
+  @include meta.load-css('global/labels');
+  @include meta.load-css('global/gaps');
+  @include meta.load-css('global/fonts');
+  @include meta.load-css('global/markdown');
+  @include meta.load-css('global/icons');
+  @include meta.load-css('global/layout');
+  @include meta.load-css('global/colors');
+  @include meta.load-css('vendor/react-slick.scss');
 
-html {
-  position: relative;
-  margin: 0 auto;
-  font-family: $fonts-primary;
-  color: $colors-main;
-
-  @include fonts-md;
-
-  @media (max-width: $breakpoints-lg) {
-    @include fonts-sm;
+  * {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    box-sizing: border-box;
+    min-height: 0;
+    min-width: 0;
   }
 
-  @media (max-width: $breakpoints-md) {
-    @include fonts-xs;
-  }
-}
+  html {
+    position: relative;
+    margin: 0 auto;
+    font-family: $fonts-primary;
+    color: $colors-main;
 
-body {
-  position: relative;
-  overflow-x: hidden;
-  margin: 0 auto;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+    @include fonts-md;
+
+    @media (max-width: $breakpoints-lg) {
+      @include fonts-sm;
+    }
+
+    @media (max-width: $breakpoints-md) {
+      @include fonts-xs;
+    }
+  }
+
+  body {
+    position: relative;
+    overflow-x: hidden;
+    margin: 0 auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 }
