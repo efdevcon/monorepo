@@ -50,6 +50,8 @@ const nextConfig = {
       { protocol: 'https', hostname: 'storage.googleapis.com', pathname: '/ethereum-hackmd/**' },
       // Our own mirrored images (blog-images, rtd-event-images buckets).
       { protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' },
+      // Devcon 8 photo gallery (/photos) — images served from the dc8-photos repo.
+      { protocol: 'https', hostname: 'raw.githubusercontent.com', pathname: '/efdevcon/dc8-photos/**' },
     ],
   },
   i18n: {

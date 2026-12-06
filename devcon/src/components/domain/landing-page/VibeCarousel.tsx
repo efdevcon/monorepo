@@ -6,7 +6,6 @@ import { DragMarquee } from './DragMarquee'
 import { Link } from 'components/common/link'
 import { ctaSecondary } from 'components/common/cta'
 import { sectionX } from 'components/common/styles'
-import { DEVCON_8_PHOTOS_URL } from 'config/devconIx'
 import Vibe01 from './images/new/vibe-01.jpg'
 import Vibe02 from './images/new/vibe-02.jpg'
 import Vibe03 from './images/new/vibe-03.jpg'
@@ -33,7 +32,7 @@ const IMAGES = [Vibe01, Vibe02, Vibe03, Vibe04, Vibe05, Vibe14, Vibe06, Vibe07, 
  * by height from md (half the viewport) since the photos are now the content
  * rather than a teaser, and draggable (DragMarquee: mouse drag / touch swipe, still
  * looping and drifting on its own otherwise). A "View all photos" CTA under
- * the marquee points at the full album (config/devconIx).
+ * the marquee links to the full gallery at /photos.
  */
 export const VibeCarousel = () => {
   const t = useTranslations('home.vibe')
@@ -60,7 +59,7 @@ export const VibeCarousel = () => {
         </div>
       </DragMarquee>
       <div className={`${sectionX} mt-[12px] flex justify-center`}>
-        <Link to={DEVCON_8_PHOTOS_URL} className={ctaSecondary}>
+        <Link to="/photos" className={ctaSecondary}>
           {t('view_all')}
           <ArrowUpRight className="w-4 h-4" strokeWidth={2.5} />
         </Link>
