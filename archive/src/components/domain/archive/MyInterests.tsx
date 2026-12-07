@@ -89,7 +89,8 @@ export const MyInterests = () => {
 
   const selected = videos.find((v) => v.id === selectedId) ?? videos[0];
   if (selected) {
-    return <Video video={selected} relatedVideos={[]} activePlaylist={playlist} playlistLinkFor={linkFor} />;
+    // Keyed so the tabs reset to the new video's default (IPFS, or YouTube without one).
+    return <Video key={selected.id} video={selected} relatedVideos={[]} activePlaylist={playlist} playlistLinkFor={linkFor} />;
   }
 
   // Nothing to play: no sessions in the link, still loading, an error, or none recorded yet.

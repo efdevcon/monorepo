@@ -14,6 +14,7 @@ import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { PageHero } from "@/components/common/page-hero/PageHero";
 import { editionOf } from "@/utils/editions";
+import { VIDEO_LICENSE, VIDEO_LICENSE_URL } from "@/utils/site";
 dayjs.extend(duration);
 
 const List = ({ video, playlist, videos, linkFor }: any) => {
@@ -155,7 +156,10 @@ const Labels = ({ tags, playlists }: any) => {
 };
 
 export const Video = (props: any) => {
-  const [activeTab, setActiveTab] = useState("");
+  // IPFS is the default tab when the video has one (Tabs opens its first tab).
+  const [activeTab, setActiveTab] = useState(
+    props.video.sources_ipfsHash ? "IPFS" : "YouTube"
+  );
   const [ipfsStatus, setIpfsStatus] = useState<IpfsPlayerStatus>("starting");
   const video = props.video;
 
@@ -177,6 +181,18 @@ export const Video = (props: any) => {
                 )
               }
             >
+              {props.video.sources_ipfsHash && (
+                <Tab title="IPFS">
+                  <div className="aspect">
+                    <IpfsPlayer
+                      cid={props.video.sources_ipfsHash}
+                      title={props.video.title}
+                      onStatusChange={setIpfsStatus}
+                    />
+                  </div>
+                </Tab>
+              )}
+
               <Tab title="YouTube">
                 <div className="aspect">
                   {props.video.sources_youtubeId && (
@@ -197,18 +213,6 @@ export const Video = (props: any) => {
                   )}
                 </div>
               </Tab>
-
-              {props.video.sources_ipfsHash && (
-                <Tab title="IPFS">
-                  <div className="aspect">
-                    <IpfsPlayer
-                      cid={props.video.sources_ipfsHash}
-                      title={props.video.title}
-                      onStatusChange={setIpfsStatus}
-                    />
-                  </div>
-                </Tab>
-              )}
             </Tabs>
           </div>
 
@@ -245,6 +249,12 @@ export const Video = (props: any) => {
                 <p className={css["descriptor"]}>
                   <span>Date:</span>{" "}
                   {dayjs(video.slot_start).format("MMM YYYY")}
+                </p>
+                <p className={css["descriptor"]}>
+                  <span>License:</span>{" "}
+                  <Link href={VIDEO_LICENSE_URL} className="hover-underline">
+                    {VIDEO_LICENSE}
+                  </Link>
                 </p>
               </div>
 
