@@ -2,8 +2,9 @@
 
 .button,
 button {
-  // Sometimes the button element can be useful for semantic reasons, add "plain" class to remove default styles
-  &:not(.plain) {
+  // Sometimes the button element can be useful for semantic reasons, add "plain" class to remove default styles.
+  // Buttons inside the Video.js player skin (.media-skin) are styled by the skin.
+  &:not(.plain):not(.media-skin *) {
     @include fonts-md;
     // @include colors-white;
     font-family: $fonts-primary;
