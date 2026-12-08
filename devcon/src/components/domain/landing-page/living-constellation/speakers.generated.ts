@@ -37,7 +37,6 @@ import imgNWGADS from './assets/portraits/eric-marti-haynes.webp'
 import imgPMSDZQ from './assets/portraits/yoseph-ayele.webp'
 import imgPXYHQU from './assets/portraits/tomoki-adachi.webp'
 import imgQNSFPZ from './assets/portraits/ben-biedermann.webp'
-import imgQTU93L from './assets/portraits/balaji-srinivasan.webp'
 import imgRJGCKJ from './assets/portraits/arun-maharajan.webp'
 import imgRMPP9E from './assets/portraits/barnabe-monnot.webp'
 import imgSPUYRY from './assets/portraits/audrey-tang.webp'
@@ -52,7 +51,6 @@ import imgV88N3U from './assets/portraits/asha-shankar.webp'
 import imgW8UUCW from './assets/portraits/roger-dingledine.webp'
 import imgWKT8KH from './assets/portraits/nico.webp'
 import imgWLADZ7 from './assets/portraits/cheeky-gorilla.webp'
-import imgWYUF7P from './assets/portraits/tomasz-stanczak.webp'
 import imgZDA7LS from './assets/portraits/fatemeh-fannizadeh.webp'
 
 export interface PulledSpeaker {
@@ -359,13 +357,6 @@ export const PULLED_SPEAKERS: Record<string, PulledSpeaker> = {
     image: imgQNSFPZ,
     source: 'pretalx',
   },
-  QTU93L: {
-    id: 'QTU93L',
-    name: 'Balaji Srinivasan',
-    organization: 'Network School',
-    image: imgQTU93L,
-    source: 'manual',
-  },
   RJGCKJ: {
     id: 'RJGCKJ',
     name: 'Arun Maharajan',
@@ -488,15 +479,6 @@ export const PULLED_SPEAKERS: Record<string, PulledSpeaker> = {
     xHandle: 'cheekygorilla0x',
     track: 'Core Protocol',
     image: imgWLADZ7,
-    source: 'pretalx',
-  },
-  WYUF7P: {
-    id: 'WYUF7P',
-    name: 'Tomasz Stanczak',
-    organization: 'Complete Robot, Nethermind',
-    xHandle: 'tkstanczak',
-    track: 'Open & Verifiable Stack',
-    image: imgWYUF7P,
     source: 'pretalx',
   },
   ZDA7LS: {

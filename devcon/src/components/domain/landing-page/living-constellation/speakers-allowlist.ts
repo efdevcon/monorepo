@@ -70,16 +70,6 @@ export const SPEAKER_ALLOWLIST: AllowlistEntry[] = [
     company: 'Taiwan',
     bio: "Audrey Tang is Taiwan's Cyber Ambassador-at-Large and served as the country's first digital minister from 2016 to 2024. Audrey brought civic innovation into government, from Taiwan's COVID-19 response to protecting its 2024 elections from cyber interference.",
   }, // Audrey Tang
-  // Was Pretalx QTU93L (org answer "Founder, Network School"); that record
-  // disappeared from Pretalx on 2026-10-26, so the portrait pulled earlier is
-  // kept as a manual entry until Pretalx has Balaji again.
-  {
-    manual: { id: 'QTU93L', name: 'Balaji Srinivasan', company: 'Network School', portrait: 'balaji-srinivasan.webp' },
-    title: 'Founder',
-    xHandle: 'balajis',
-    logo: 'network-school',
-    bio: 'Balaji Srinivasan founded Network School and wrote The Network State. Balaji previously served as CTO of Coinbase and as a general partner at Andreessen Horowitz.',
-  }, // Balaji Srinivasan
   {
     code: 'G9LYGU',
     title: 'Researcher',
@@ -88,21 +78,19 @@ export const SPEAKER_ALLOWLIST: AllowlistEntry[] = [
     bio: "Justin Drake is a researcher on the Ethereum Foundation's architecture team, working on post-quantum security, zkEVMs and a leaner Ethereum.",
   }, // Justin Drake · Ethereum Foundation
   {
+    code: 'ZDA7LS',
+    title: 'Lawyer & Digital-Rights Researcher',
+    company: 'EF Silviculture Society',
+    xHandle: 'Fatalmeh',
+    logo: 'silviculture',
+    bio: 'Fatemeh Fannizadeh is a Swiss-qualified lawyer and digital-rights researcher working where regulation, privacy and governance meet. Fatemeh asks who actually gets to take part in decentralized systems, and why.',
+  }, // Fatemeh Fannizadeh
+  {
     code: 'W8UUCW',
     title: 'Co-Founder',
     logo: 'tor',
     bio: 'Roger Dingledine co-founded the Tor Project and was its original developer, building free software that protects people from tracking, censorship and surveillance. Roger works with journalists and activists worldwide.',
   }, // Roger Dingledine · The Tor Project
-  // Pretalx has two profiles for Tomasz; WYUF7P carries the org answer
-  // ("Complete Robot, Nethermind") and both robotics sessions. UMHKHP is the
-  // other one. No Complete Robot logo yet, so the card shows Nethermind.
-  {
-    code: 'WYUF7P',
-    title: 'Founder',
-    company: 'Nethermind',
-    logo: 'nethermind',
-    bio: "Tomasz Stanczak founded Nethermind, the Ethereum core development company behind one of the protocol's execution clients, and served as Co-Executive Director of the Ethereum Foundation. Tomasz now builds Complete Robot, an AI-native company combining AI and robotics to speed up data center and energy infrastructure.",
-  }, // Tomasz Stanczak
   {
     code: '3UKEUC',
     title: 'Co-Founder',
@@ -128,6 +116,15 @@ export const SPEAKER_ALLOWLIST: AllowlistEntry[] = [
     logo: 'aztec',
     bio: 'Zachary Williamson co-founded Aztec Network and chairs the Aztec Foundation. Zachary co-invented PLONK and has spent nearly a decade designing the cryptography behind programmable privacy.',
   }, // Zachary Williamson
+  // Pretalx name is lowercase and the org answer is a paragraph, hence both overrides.
+  {
+    code: 'B9V8HC',
+    name: 'Victoria Kozlova',
+    title: 'PhD Researcher',
+    company: 'Tallinn University of Technology',
+    logo: 'taltech',
+    bio: 'Victoria Kozlova is a sociolinguist turned Web3 UI/UX designer turned PhD candidate, researching blockchains and their social implications.',
+  },
   {
     code: 'RMPP9E',
     title: 'Co-Founder',
@@ -151,14 +148,6 @@ export const SPEAKER_ALLOWLIST: AllowlistEntry[] = [
     logo: 'giga',
     bio: 'Christopher Fabian co-launched Giga with UNICEF and the ITU to connect every school in the world to the internet, mapping school connectivity in real time and pooling demand to finance it. Christopher also co-founded UNICEF Innovation.',
   }, // Christopher Fabian
-  {
-    code: 'ZDA7LS',
-    title: 'Lawyer & Digital-Rights Researcher',
-    company: 'EF Silviculture Society',
-    xHandle: 'Fatalmeh',
-    logo: 'silviculture',
-    bio: 'Fatemeh Fannizadeh is a Swiss-qualified lawyer and digital-rights researcher working where regulation, privacy and governance meet. Fatemeh asks who actually gets to take part in decentralized systems, and why.',
-  }, // Fatemeh Fannizadeh
   {
     code: '3JEDML',
     title: 'Protocol Engineering Lead',
@@ -216,15 +205,6 @@ export const SPEAKER_ALLOWLIST: AllowlistEntry[] = [
     logo: 'arkiv',
     bio: 'Santiago is DevRel at Arkiv and has hosted 30+ developer workshops and two builder residencies across Africa, Latin America and Europe. Santiago previously worked at ChainSafe, Lisk and Swisstronik.',
   }, // SantiagoDevRel — Pretalx org answer says Golem Network; the speaker's bio confirms Arkiv
-  // Pretalx name is lowercase and the org answer is a paragraph, hence both overrides.
-  {
-    code: 'B9V8HC',
-    name: 'Victoria Kozlova',
-    title: 'PhD Researcher',
-    company: 'Tallinn University of Technology',
-    logo: 'taltech',
-    bio: 'Victoria Kozlova is a sociolinguist turned Web3 UI/UX designer turned PhD candidate, researching blockchains and their social implications.',
-  },
   // Org answer is "Web3Privacy Now - founder", hence the company override.
   {
     code: 'MAXUYR',
