@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 export interface GalleryPhoto {
@@ -12,17 +12,41 @@ export interface GalleryPhoto {
 interface PhotoGalleryProps {
   photos: GalleryPhoto[]
   alt: string
+  /** Shown in the lightbox before the position, e.g. the selected category. */
+  label?: string
 }
+
+/** Saves the original file; opens it in a new tab when the download can't start. */
+async function download(src: string) {
+  const name = decodeURIComponent(src.split('/').pop() ?? 'devcon-8-photo.jpg')
+  try {
+    const res = await fetch(src)
+    if (!res.ok) throw new Error(String(res.status))
+    const url = URL.createObjectURL(await res.blob())
+    const a = document.createElement('a')
+    a.href = url
+    a.download = name
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  } catch {
+    window.open(src, '_blank', 'noopener')
+  }
+}
+
+/** Horizontal swipes shorter than this (px) are ignored. */
+const SWIPE_MIN = 50
 
 /**
  * Masonry-style photo grid (CSS columns; tiles reserve their aspect ratio so lazy
- * loading causes no layout shift) with a lightbox: Esc closes, arrow keys / buttons navigate.
+ * loading causes no layout shift) with a lightbox: Esc closes, arrow keys / buttons /
+ * swipes navigate, the neighbouring photos are preloaded, and the original can be downloaded.
  * Thumbnails go through the Next.js image optimizer, so the full-size originals are
  * only fetched in the lightbox.
  */
-export const PhotoGallery = ({ photos, alt }: PhotoGalleryProps) => {
+export const PhotoGallery = ({ photos, alt, label }: PhotoGalleryProps) => {
   const t = useTranslations('home.photos')
   const [active, setActive] = useState<number | null>(null)
+  const touch = useRef<{ x: number; y: number } | null>(null)
 
   const close = useCallback(() => setActive(null), [])
   const step = useCallback(
@@ -76,9 +100,36 @@ export const PhotoGallery = ({ photos, alt }: PhotoGalleryProps) => {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-[1000] bg-black/90 flex items-center justify-center p-4 md:p-12"
+          className="fixed inset-0 z-[1000] bg-black/90 flex items-center justify-center px-4 pt-20 pb-4 md:p-20"
           onClick={close}
+          onTouchStart={e => {
+            touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+          }}
+          onTouchEnd={e => {
+            const start = touch.current
+            touch.current = null
+            if (!start) return
+            const dx = e.changedTouches[0].clientX - start.x
+            const dy = e.changedTouches[0].clientY - start.y
+            if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1)
+          }}
         >
+          <p className="absolute top-4 left-4 z-10 flex items-center h-11 px-4 rounded-full bg-white/15 text-white text-[14px] font-bold tabular-nums">
+            {label ? `${label} · ` : ''}
+            {t('lightbox_position', { index: active + 1, total: photos.length })}
+          </p>
+          <button
+            type="button"
+            aria-label={t('download')}
+            title={t('download')}
+            className={`${btn} top-4 right-[68px]`}
+            onClick={e => {
+              e.stopPropagation()
+              download(photos[active].src)
+            }}
+          >
+            <Download className="w-5 h-5" />
+          </button>
           <button type="button" aria-label={t('lightbox_close')} className={`${btn} top-4 right-4`} onClick={close}>
             <X className="w-5 h-5" />
           </button>
@@ -95,6 +146,23 @@ export const PhotoGallery = ({ photos, alt }: PhotoGalleryProps) => {
           </button>
           <div className="relative w-full h-full" onClick={e => e.stopPropagation()}>
             <Image src={photos[active].src} alt={alt} fill priority sizes="100vw" className="object-contain" />
+            {/* Preload the neighbours (same size as the lightbox) so stepping doesn't flash. */}
+            {photos.length > 1 &&
+              [1, -1].map(dir => {
+                const neighbour = photos[(active + dir + photos.length) % photos.length]
+                return (
+                  <Image
+                    key={neighbour.src}
+                    src={neighbour.src}
+                    alt=""
+                    aria-hidden
+                    fill
+                    loading="eager"
+                    sizes="100vw"
+                    className="invisible object-contain"
+                  />
+                )
+              })}
           </div>
           <button
             type="button"

@@ -1,6 +1,6 @@
 import React from 'react'
 import Image from 'next/image'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { DragMarquee } from './DragMarquee'
 import { Link } from 'components/common/link'
@@ -61,7 +61,7 @@ export const VibeCarousel = () => {
       <div className={`${sectionX} mt-[12px] flex justify-center`}>
         <Link to="/photos" className={ctaSecondary}>
           {t('view_all')}
-          <ArrowUpRight className="w-4 h-4" strokeWidth={2.5} />
+          <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
         </Link>
       </div>
     </div>
