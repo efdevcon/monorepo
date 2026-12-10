@@ -19,6 +19,8 @@ import {
   FOUNDATION_URL,
   SOCIAL_EMAIL,
   SOCIAL_FARCASTER,
+  VIDEO_LICENSE,
+  VIDEO_LICENSE_URL,
 } from "@/utils/site";
 
 type SocialMediaProps = {
@@ -129,12 +131,16 @@ export const Footer = () => {
         <div className={css["content"]}>
           <div className={css["col-1"]}>
             <div className="font-xs">
-              <p className="bold">
-                Crafted with passion ❤️ at the Ethereum Foundation
-              </p>
               <p>
                 © {new Date().getFullYear()} — Ethereum Foundation. All Rights
                 Reserved.
+              </p>
+              <p>
+                Videos licensed under{" "}
+                <Link href={VIDEO_LICENSE_URL} className="hover-underline">
+                  {VIDEO_LICENSE}
+                </Link>
+                .
               </p>
             </div>
           </div>
