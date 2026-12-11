@@ -32,15 +32,19 @@ export function SEO(props: SEOProps) {
   const pageContext = usePageContext()
   const separator = props.separator ?? '—'
 
-  // let title = `Devcon ${new Date().getFullYear()}` // Bogotá, Oct 11 → 14'
-  let title = props.siteTitle ?? `Devcon IX Lisbon`
+  // Pages without their own title get the full edition title; composed titles use a short,
+  // edition-neutral suffix so pages about past editions aren't labelled with the next one.
+  const globalTitle = 'Devcon IX · Lisbon · 12–14 October 2027'
+  const siteName = 'Devcon'
+  const suffix = props.siteTitle ?? siteName
+
+  let title = props.siteTitle ?? globalTitle
   if (pageContext?.current?.title && pageContext?.current?.title !== title) {
-    title = `${pageContext?.current.title} ${separator} ${title}`
+    title = `${pageContext?.current.title} ${separator} ${suffix}`
   } else if (props.title) {
-    title = `${props.title} ${separator} ${title}`
+    title = `${props.title} ${separator} ${suffix}`
   }
 
-  const globalTitle = 'Devcon IX Lisbon'
   const globalDescription =
     'Devcon, the Ethereum conference for developers, thinkers and makers, comes to Lisbon. 12–14 October 2027 at CCL – Lisbon Congress Centre. Join the waitlist.'
   const globalImage = 'https://devcon.org/lisbon/og.png'
@@ -79,7 +83,7 @@ export function SEO(props: SEOProps) {
         <meta name="description" key="description" content={description} />
         <meta name="image" key="image" content={image} />
 
-        {globalTitle !== title && <meta property="og:site_name" key="og:site_name" content={globalTitle} />}
+        <meta property="og:site_name" key="og:site_name" content={siteName} />
         <meta property="og:type" key="og:type" content={props.type ?? 'website'} />
         {url && <meta property="og:url" key="og:url" content={url} />}
         {title && <meta property="og:title" key="og:title" content={title} />}
