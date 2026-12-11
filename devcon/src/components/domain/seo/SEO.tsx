@@ -33,19 +33,17 @@ export function SEO(props: SEOProps) {
   const separator = props.separator ?? '—'
 
   // let title = `Devcon ${new Date().getFullYear()}` // Bogotá, Oct 11 → 14'
-  let title = props.siteTitle ?? `Devcon 8 India`
+  let title = props.siteTitle ?? `Devcon IX Lisbon`
   if (pageContext?.current?.title && pageContext?.current?.title !== title) {
     title = `${pageContext?.current.title} ${separator} ${title}`
   } else if (props.title) {
     title = `${props.title} ${separator} ${title}`
   }
 
-  // console.log(pageContext, 'page contxt hello')
-
-  const globalTitle = 'Devcon 8 India'
+  const globalTitle = 'Devcon IX Lisbon'
   const globalDescription =
-    'Devcon is the Ethereum conference for developers, researchers, thinkers, and makers. Devcon 8 took place 3–6 November 2026 in Mumbai, India.'
-  const globalImage = 'https://www.devcon.org/assets/images/new-og.jpg'
+    'Devcon, the Ethereum conference for developers, thinkers and makers, comes to Lisbon. 12–14 October 2027 at CCL – Lisbon Congress Centre. Join the waitlist.'
+  const globalImage = 'https://devcon.org/lisbon/og.png'
 
   let description = globalDescription
   if (props.description) {
