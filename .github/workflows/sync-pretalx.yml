@@ -1,8 +1,8 @@
 name: Pretalx Sync
 
+# Manual only: Devcon 7 data is frozen, and speaker files are shared across
+# editions, so a scheduled run would overwrite newer speakers' bios and avatars.
 on:
-  schedule:
-    - cron: "0 23 30 * *"
   workflow_dispatch:
 
 # Serialize runs so two syncs can't race to commit the same data files.
