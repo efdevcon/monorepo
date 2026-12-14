@@ -14,6 +14,7 @@ import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { PageHero } from "@/components/common/page-hero/PageHero";
 import { editionOf } from "@/utils/editions";
+import { IPFS_EDITIONS } from "@/utils/config";
 dayjs.extend(duration);
 
 const List = ({ video, playlist, videos, linkFor }: any) => {
@@ -158,58 +159,64 @@ export const Video = (props: any) => {
   const [activeTab, setActiveTab] = useState("");
   const [ipfsStatus, setIpfsStatus] = useState<IpfsPlayerStatus>("starting");
   const video = props.video;
+  const showIpfs = !!video.sources_ipfsHash && IPFS_EDITIONS.includes(video.eventId);
+  const youtubePlayer = (
+    <div className="aspect">
+      {props.video.sources_youtubeId && (
+        <iframe
+          src={`https://www.youtube.com/embed/${props.video.sources_youtubeId}`}
+          title="YouTube video player"
+          frameBorder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+        />
+      )}
+
+      {!props.video.sources_youtubeId && (
+        <img
+          src={"/images/video-soon.png"}
+          alt={`${props.video.title} preview`}
+        />
+      )}
+    </div>
+  );
 
   return (
     <PageHero>
       <div className={`${css["container"]}`}>
         <div className={css["video"]}>
           <div className={css["player"]}>
-            <Tabs
-              onSelectTab={setActiveTab}
-              useQuerystring
-              aside={
-                activeTab === "IPFS" &&
-                props.video.sources_ipfsHash && (
-                  <IpfsSourceInfo
-                    cid={props.video.sources_ipfsHash}
-                    status={ipfsStatus}
-                  />
-                )
-              }
-            >
-              <Tab title="YouTube">
-                <div className="aspect">
-                  {props.video.sources_youtubeId && (
-                    <iframe
-                      src={`https://www.youtube.com/embed/${props.video.sources_youtubeId}`}
-                      title="YouTube video player"
-                      frameBorder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  )}
-
-                  {!props.video.sources_youtubeId && (
-                    <img
-                      src={"/images/video-soon.png"}
-                      alt={`${props.video.title} preview`}
-                    />
-                  )}
-                </div>
-              </Tab>
-
-              {props.video.sources_ipfsHash && (
-                <Tab title="IPFS">
-                  <div className="aspect">
-                    <IpfsPlayer
+            {showIpfs ? (
+              <Tabs
+                onSelectTab={setActiveTab}
+                useQuerystring
+                aside={
+                  activeTab === "IPFS" &&
+                  showIpfs && (
+                    <IpfsSourceInfo
                       cid={props.video.sources_ipfsHash}
-                      title={props.video.title}
-                      onStatusChange={setIpfsStatus}
+                      status={ipfsStatus}
                     />
-                  </div>
-                </Tab>
-              )}
-            </Tabs>
+                  )
+                }
+              >
+                <Tab title="YouTube">{youtubePlayer}</Tab>
+
+                {showIpfs && (
+                  <Tab title="IPFS">
+                    <div className="aspect">
+                      <IpfsPlayer
+                        cid={props.video.sources_ipfsHash}
+                        title={props.video.title}
+                        onStatusChange={setIpfsStatus}
+                      />
+                    </div>
+                  </Tab>
+                )}
+              </Tabs>
+            ) : (
+              youtubePlayer
+            )}
           </div>
 
           <div>

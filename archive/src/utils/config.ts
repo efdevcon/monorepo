@@ -80,3 +80,11 @@ export function getTrackColor(track?: string) {
 
   return "bg-[#FFEDDF]";
 }
+
+/**
+ * Editions whose videos show an IPFS tab (API event ids). Empty for now: none
+ * of the archive's IPFS copies are reachable on the network, so the tab only
+ * showed a failing player. Add an edition once its content is pinned somewhere
+ * reachable (and check a few of its videos actually play).
+ */
+export const IPFS_EDITIONS: string[] = [];
