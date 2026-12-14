@@ -11,7 +11,9 @@ import { useUser } from "@/data/auth/useUser";
 import { useInterested } from "@/data/interested/useInterested";
 import { collectDiagnostics } from "@/data/feedback/diagnostics";
 import {
+  FEEDBACK_FORM_ENABLED,
   FEEDBACK_PARAM,
+  SUPPORT_EMAIL,
   closeFeedback,
   openFeedback,
   takeRememberedCrash,
@@ -64,7 +66,11 @@ export function FeedbackSheet() {
     if (!next) closeFeedback();
   };
   // Keyed by openedAt: every open starts a fresh form.
-  const form = request ? <FeedbackForm key={request.openedAt} request={request} titleId={titleId} /> : null;
+  const form = !request ? null : FEEDBACK_FORM_ENABLED ? (
+    <FeedbackForm key={request.openedAt} request={request} titleId={titleId} />
+  ) : (
+    <ContactSupport crash={request.source === "crash"} titleId={titleId} />
+  );
 
   if (isDesktop) {
     return (
@@ -82,6 +88,46 @@ export function FeedbackSheet() {
         {form}
       </div>
     </BottomSheet>
+  );
+}
+
+/** Shown in place of the form while FEEDBACK_FORM_ENABLED is off. */
+function ContactSupport({ crash, titleId }: { crash: boolean; titleId: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(SUPPORT_EMAIL);
+      setCopied(true);
+    } catch {
+      toast.error("Couldn't copy, please select the address instead");
+    }
+  };
+
+  return (
+    <div className="font-heading">
+      <h2 id={titleId} className="text-[20px] font-bold leading-7 tracking-[-0.5px] text-dc-fg2">
+        {crash ? "Report this problem" : "Contact support"}
+      </h2>
+      <p className="mt-2 text-[14px] leading-5 text-dc-muted">
+        {crash
+          ? "Sorry about that. Email us what you were doing when it happened, and we'll look into it:"
+          : "Something not working, or got an idea for the app? Email the team at:"}
+      </p>
+      <a
+        href={`mailto:${SUPPORT_EMAIL}`}
+        className="mt-3 block select-all break-all text-[16px] font-bold leading-6 text-dc-purple underline underline-offset-2 hover:no-underline"
+      >
+        {SUPPORT_EMAIL}
+      </a>
+      <div className="mt-5 flex flex-col gap-3">
+        <PrimaryButton type="button" onClick={copy} className="w-full">
+          {copied ? "Copied" : "Copy email address"}
+        </PrimaryButton>
+        <SecondaryButton type="button" onClick={closeFeedback} className="w-full">
+          Close
+        </SecondaryButton>
+      </div>
+    </div>
   );
 }
 

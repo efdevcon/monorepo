@@ -15,6 +15,15 @@ export interface FeedbackRequest {
   openedAt: number;
 }
 
+/**
+ * Switch for the in-app feedback form. Off: every entry point (Home, My Devcon,
+ * the crash and 404 pages, the `/feedback` link) still opens the sheet, which
+ * then points to the support email instead of the form. The form, outbox and
+ * Notion pipeline stay in place, so flipping this back re-enables it.
+ */
+export const FEEDBACK_FORM_ENABLED = false;
+export const SUPPORT_EMAIL = "support@devcon.org";
+
 let current: FeedbackRequest | null = null;
 const listeners = new Set<() => void>();
 

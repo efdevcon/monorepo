@@ -1,7 +1,7 @@
 "use client";
 
 import { SecondaryButton } from "@/components/Buttons";
-import { openFeedback } from "@/data/feedback/feedbackState";
+import { FEEDBACK_FORM_ENABLED, openFeedback } from "@/data/feedback/feedbackState";
 
 /**
  * My Devcon's permanent "Send feedback" entry (the Home one sits under
@@ -16,9 +16,15 @@ export function FeedbackCard() {
           Send feedback to the team
         </h2>
         <p className="mt-1 text-[14px] leading-5 text-dc-muted lg:text-[16px] lg:leading-6">
-          Something not working, or got an idea you want to share for the app? Let us know!
-          It&rsquo;s fast and your basic device details are sent automatically to help us diagnose
-          the issue.
+          {FEEDBACK_FORM_ENABLED ? (
+            <>
+              Something not working, or got an idea you want to share for the app? Let us know!
+              It&rsquo;s fast and your basic device details are sent automatically to help us
+              diagnose the issue.
+            </>
+          ) : (
+            <>Something not working, or got an idea you want to share for the app? Email the team, we&rsquo;d love to hear from you.</>
+          )}
         </p>
       </div>
       <SecondaryButton
@@ -26,7 +32,7 @@ export function FeedbackCard() {
         className="mt-5 w-full lg:mt-0 lg:w-auto lg:shrink-0"
         onClick={() => openFeedback()}
       >
-        Send feedback
+        {FEEDBACK_FORM_ENABLED ? "Send feedback" : "Contact support"}
       </SecondaryButton>
     </section>
   );
