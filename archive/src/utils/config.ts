@@ -40,7 +40,7 @@ export const DEVCON8_TRACKS = [
  */
 export const EDITION_TRACKS: Record<string, string[]> = {
   devcon8: DEVCON8_TRACKS,
-  "devcon-7": ["Core Protocol", "Cryptoeconomics", "Developer Experience", "Coordination", "Real World Ethereum", "Cypherpunk & Privacy", "Security", "Applied Cryptography", "Usability"],
+  "devcon-7": ["Core Protocol", "Cryptoeconomics", "Developer Experience", "Coordination", "Layer 2s", "Real World Ethereum", "Cypherpunk & Privacy", "Security", "Applied Cryptography", "Usability"],
   "devcon-6": ["Cryptoeconomics", "Devcon", "Developer Experience", "Coordination", "Core Protocol", "Layer 2s", "Real World Ethereum", "Cypherpunk & Privacy", "Security", "Applied Cryptography", "Usability"],
   "devcon-5": ["Cryptoeconomics", "Devcon", "Developer Experience", "Coordination", "Core Protocol", "Layer 2s", "Cypherpunk & Privacy", "Security", "Usability"],
   "devcon-4": ["Cryptoeconomics", "Devcon", "Developer Experience", "Coordination", "Layer 2s", "Cypherpunk & Privacy", "Security", "Usability"],
@@ -48,6 +48,14 @@ export const EDITION_TRACKS: Record<string, string[]> = {
   "devcon-2": ["Devcon", "Developer Experience", "Coordination", "Layer 2s", "Cypherpunk & Privacy", "Security"],
   "devcon-1": ["Cryptoeconomics", "Developer Experience", "Coordination", "Core Protocol", "Layer 2s", "Security", "Usability"],
   "devcon-0": ["Developer Experience", "Coordination", "Layer 2s", "Security"],
+};
+
+/**
+ * Other spellings of a filter track in the API data, sent along with it
+ * (repeated `tags` params are OR'ed). Devcon 7 calls the track "Layer 2".
+ */
+export const TRACK_ALIASES: Record<string, string[]> = {
+  "Layer 2s": ["Layer 2"],
 };
 
 export function getTrackColor(track?: string) {

@@ -1,10 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import { FilterParams } from "@/types/filter";
-import { CONFIG } from "@/utils/config";
+import { CONFIG, TRACK_ALIASES } from "@/utils/config";
 import { EDITION_EVENT_IDS } from "@/utils/editions";
 
+/** Adds the API's other spellings of the selected tracks (see TRACK_ALIASES). */
+function withTrackAliases(qs: string): string {
+  const params = new URLSearchParams(qs);
+  const tags = params.getAll("tags");
+  const extra = tags.flatMap((tag) => TRACK_ALIASES[tag] ?? []).filter((alias) => !tags.includes(alias));
+  if (extra.length === 0) return qs;
+  extra.forEach((alias) => params.append("tags", alias));
+  return `?${params.toString()}`;
+}
+
 export const useArchiveSearch = (qs: string, params?: FilterParams) => {
-  let uri = `${CONFIG.API_BASE_URL}/sessions${qs}`;
+  let uri = `${CONFIG.API_BASE_URL}/sessions${withTrackAliases(qs)}`;
   if (!qs) uri += "?";
   if (params?.q) uri += `&q=${params.q}`;
   if (params?.from) uri += `&from=${params.from}`;
