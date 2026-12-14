@@ -10,7 +10,7 @@ import {
   CollapsedSectionHeader,
 } from "@/components/common/collapsed-section";
 import { usePathname, useSearchParams } from "next/navigation";
-import { DEVCON8_TRACKS, TRACKS } from "@/utils/config";
+import { DEVCON8_TRACKS, EDITION_TRACKS, TRACKS } from "@/utils/config";
 import { EDITION_EVENT_IDS, LATEST_EDITION } from "@/utils/editions";
 
 /** Tag filter: Devcon 8 tracks first, then the older editions' tracks, once each. */
@@ -156,6 +156,36 @@ export const useVideoFilter = () => {
   const typeFilter =
     typeFilterState && Object.keys(typeFilterState.activeFilter);
 
+  // Only offer the tracks the selected editions have videos in, otherwise most
+  // chips lead to "no results". No edition selected: every track.
+  const editionKey = (editionFilter ?? []).join(",");
+  const visibleTags = React.useMemo(() => {
+    const editions = editionKey ? editionKey.split(",") : [];
+    if (editions.length === 0) return TAG_FILTERS;
+    const available = new Set(editions.flatMap((id) => EDITION_TRACKS[id] ?? []));
+    return TAG_FILTERS.filter((tag) => available.has(tag));
+  }, [editionKey]);
+
+  // Drop selected tracks that the new edition selection no longer offers.
+  React.useEffect(() => {
+    if (!tagsFilterState) return;
+    const active = tagsFilterState.activeFilter as unknown as Record<string, boolean>;
+    const kept = Object.keys(active).filter((tag) => visibleTags.includes(tag));
+    if (kept.length === Object.keys(active).length) return;
+    const setExact = tagsFilterState.setActiveFilter as unknown as (value: Record<string, boolean>, setExact: boolean) => void;
+    setExact(Object.fromEntries(kept.map((tag) => [tag, true])), true);
+    // Runs on edition changes only; the tag state object is recreated every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visibleTags]);
+
+  const visibleTagsFilterState = tagsFilterState && {
+    ...tagsFilterState,
+    options: {
+      ...tagsFilterState.options,
+      filters: visibleTags.map((tag) => ({ text: tag, value: tag })),
+    },
+  };
+
   const clearFilters = () => {
     editionFilterState?.clearFilter();
     expertiseFilterState?.clearFilter();
@@ -183,7 +213,7 @@ export const useVideoFilter = () => {
     combinedFilter,
     editionFilterState,
     expertiseFilterState,
-    tagsFilterState,
+    tagsFilterState: visibleTagsFilterState,
     searchFilterState,
     typeFilterState,
   };
@@ -245,6 +275,7 @@ const Filters = (props: any) => {
         />
       </div>
 
+      {tagsFilterState?.options.filters.length > 0 && (
       <div className={css["categories"]}>
         <MobileWrapper
           openInitially={
@@ -256,6 +287,7 @@ const Filters = (props: any) => {
           <Filter {...tagsFilterState} />
         </MobileWrapper>
       </div>
+      )}
 
       <div className={css["devcon"]}>
         <MobileWrapper

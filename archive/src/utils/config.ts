@@ -32,6 +32,24 @@ export const DEVCON8_TRACKS = [
   "Open & Verifiable Stack",
 ];
 
+/**
+ * Tracks that have recorded talks, per edition (API event id), so the Categories
+ * filter only offers tracks the selected editions can match. Past editions are
+ * frozen; add the next edition's tracks here when it goes into the archive.
+ * Events missing here (Devconnect) have no curated tracks.
+ */
+export const EDITION_TRACKS: Record<string, string[]> = {
+  devcon8: DEVCON8_TRACKS,
+  "devcon-7": ["Core Protocol", "Cryptoeconomics", "Developer Experience", "Coordination", "Real World Ethereum", "Cypherpunk & Privacy", "Security", "Applied Cryptography", "Usability"],
+  "devcon-6": ["Cryptoeconomics", "Devcon", "Developer Experience", "Coordination", "Core Protocol", "Layer 2s", "Real World Ethereum", "Cypherpunk & Privacy", "Security", "Applied Cryptography", "Usability"],
+  "devcon-5": ["Cryptoeconomics", "Devcon", "Developer Experience", "Coordination", "Core Protocol", "Layer 2s", "Cypherpunk & Privacy", "Security", "Usability"],
+  "devcon-4": ["Cryptoeconomics", "Devcon", "Developer Experience", "Coordination", "Layer 2s", "Cypherpunk & Privacy", "Security", "Usability"],
+  "devcon-3": ["Cryptoeconomics", "Devcon", "Developer Experience", "Coordination", "Core Protocol", "Layer 2s", "Cypherpunk & Privacy", "Security", "Usability"],
+  "devcon-2": ["Devcon", "Developer Experience", "Coordination", "Layer 2s", "Cypherpunk & Privacy", "Security"],
+  "devcon-1": ["Cryptoeconomics", "Developer Experience", "Coordination", "Core Protocol", "Layer 2s", "Security", "Usability"],
+  "devcon-0": ["Developer Experience", "Coordination", "Layer 2s", "Security"],
+};
+
 export function getTrackColor(track?: string) {
   if (track === "Core Protocol") return "bg-[#F6F2FF]";
   if (track === "Cypherpunk & Privacy") return "bg-[#FFF4FF]";
