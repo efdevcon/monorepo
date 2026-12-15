@@ -21,8 +21,8 @@ export const RELEASED = {
   faucetPerk: true,
   /** Venue map tab (src/app/(page-layout)/map/venue-map). Released to everyone on 2026-10-30 (Scott); the "coming soon" placeholder stays in MapPane for a rollback. */
   venueMap: true,
-  /** Swag additions on My Devcon (data/tickets/swagAdditions.ts): extra swag at the ticket's price, for checked-in tickets. Released 2026-11-04. */
-  swagAdditions: true,
+  /** Swag additions on My Devcon (data/tickets/swagAdditions.ts): extra swag at the ticket's price, for checked-in tickets. Released 2026-11-04, hidden again 2026-12-15 (buying also refused server-side: SWAG_ADDITIONS_BUYING_ENABLED). */
+  swagAdditions: false,
 } as const;
 
 export type ReleaseGate = keyof typeof RELEASED;

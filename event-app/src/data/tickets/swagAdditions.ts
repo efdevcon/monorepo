@@ -6,6 +6,12 @@
  * Pretix only sells with one, and checkout happens on Pretix.
  */
 
+/**
+ * Server-side switch for buying: false makes the route refuse "buy" (the UI
+ * card is hidden separately by RELEASED.swagAdditions). Flip both to reopen.
+ */
+export const SWAG_ADDITIONS_BUYING_ENABLED = false;
+
 /** Vouchers stop working at 3 pm on the last day (Mumbai time), leaving time to collect at the Swag Station. */
 export const SWAG_ADDITIONS_VALID_UNTIL = "2026-11-06T15:00:00+05:30";
 

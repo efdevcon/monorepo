@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { swagAdditionSoldOut, type SwagAdditionOffer } from "@/data/tickets/swagAdditions";
+import { SWAG_ADDITIONS_BUYING_ENABLED, swagAdditionSoldOut, type SwagAdditionOffer } from "@/data/tickets/swagAdditions";
 import { listLinks } from "../tickets/links";
 import { mirrorPicture } from "../tickets/pictures";
 import { getStoreFromEnv, getTicketsForUser, loadCatalog, loadCategories, type PretixStore } from "../tickets/pretix";
@@ -36,6 +36,7 @@ export async function POST(request: NextRequest) {
     const action = body.action === "buy" ? "buy" : body.action === "status" ? "status" : null;
     const ticketSecret = typeof body.ticketSecret === "string" ? body.ticketSecret : "";
     if (!action || !ticketSecret) return fail(400, "action and ticketSecret are required");
+    if (action === "buy" && !SWAG_ADDITIONS_BUYING_ENABLED) return fail(410, "Swag sales are closed");
 
     const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token) return fail(401, "Missing auth token");
