@@ -7,6 +7,7 @@ import { useOnOutsideClick } from "@/hooks/useOnOutsideClick";
 import { Link } from "@/components/common/link";
 import { Logo } from "./logo";
 import css from "./header.module.scss";
+import { usePathname } from "next/navigation";
 
 export function Header() {
   const ref = useRef(null);
@@ -15,6 +16,12 @@ export function Header() {
   useOnOutsideClick(ref as any, () => setSearchOpen(false));
 
   const searchActive = searchOpen && !foldoutOpen;
+
+  // Close the search foldout whenever the page changes (back/forward included).
+  const pathname = usePathname();
+  useEffect(() => {
+    setSearchOpen(false);
+  }, [pathname]);
 
   // Prevent page scroll when menu is open
   useEffect(() => {
@@ -50,7 +57,7 @@ export function Header() {
           />
         </div>
 
-        <Search open={searchActive} />
+        <Search open={searchActive} onNavigate={() => setSearchOpen(false)} />
       </div>
     </header>
   );

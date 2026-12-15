@@ -21,7 +21,11 @@ export const Search = (props: any) => {
     size: 6,
   });
 
+  // Picking a result or submitting navigates away: close the foldout too.
+  const close = () => props.onNavigate?.();
+
   function onSearch() {
+    close();
     router.push(`/watch?q=${searchQuery}`);
   }
 
@@ -56,6 +60,7 @@ export const Search = (props: any) => {
                   key={i.id}
                   href={`/${i.eventId}/${i.id}`}
                   className={`${css["result"]} hover-underline`}
+                  onClick={close}
                 >
                   <IconSearch />
                   <p>{i.title}</p>
@@ -66,6 +71,7 @@ export const Search = (props: any) => {
           <Link
             href={`/watch?q=${searchQuery}`}
             className={`${css["result"]} bold text-underline"`}
+            onClick={close}
           >
             View all
           </Link>
